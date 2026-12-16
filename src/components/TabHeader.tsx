@@ -10,11 +10,11 @@ export function TabHeader() {
   const { state } = useStore();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ paddingTop: insets.top + 4, paddingBottom: 8, paddingHorizontal: space.md, flexDirection: 'row', alignItems: 'center', gap: 4, borderBottomWidth: 1, borderBottomColor: color.hairline, backgroundColor: color.paper }}>
-      <Pressable onPress={() => router.push('/onboarding/shio')} accessibilityRole="button" accessibilityLabel="Ubah data pasangan" hitSlop={8} style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: color.zhu, fontSize: 26, lineHeight: 28 }}>‹</Text>
+    <View style={{ paddingTop: insets.top + 4, paddingBottom: 8, paddingLeft: space.page, paddingRight: space.md, flexDirection: 'row', alignItems: 'center', gap: space.md, borderBottomWidth: 1, borderBottomColor: color.hairline, backgroundColor: color.paper }}>
+      <Text style={{ fontFamily: font.display, fontSize: 20, color: color.ink, flex: 1 }} numberOfLines={1}>{headerLine(state)}</Text>
+      <Pressable onPress={() => router.push('/account')} accessibilityRole="button" accessibilityLabel="Akun" hitSlop={8} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Text style={{ fontFamily: font.medium, fontSize: 15, color: color.zhu }}>Akun</Text>
       </Pressable>
-      <Text style={{ fontFamily: font.display, fontSize: 20, color: color.ink, flexShrink: 1 }} numberOfLines={1}>{headerLine(state)}</Text>
     </View>
   );
 }

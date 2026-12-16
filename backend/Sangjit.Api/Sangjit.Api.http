@@ -1,0 +1,23 @@
+@api = http://localhost:5080
+
+### Daftar (email + password saja)
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "email": "andi@example.com", "password": "rahasia88" }
+
+### Masuk
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "andi@example.com", "password": "rahasia88" }
+
+### Perpanjang sesi (isi refreshToken dari respons login)
+POST {{api}}/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "" }
+
+### Profil (isi accessToken dari respons login)
+GET {{api}}/auth/me
+Authorization: Bearer 

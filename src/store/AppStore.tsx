@@ -1,9 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import type { AppState } from './types';
 
-const STORAGE_KEY = 'sangjit.state.v1';
+// Wedding data is kept per account, so two people signing in on one phone never see each other's data.
+const storageKey = (userId: string) => `sangjit.state.v1.${userId}`;
 
 export const initialState: AppState = {
   onboarded: false,
@@ -58,32 +59,36 @@ const Ctx = createContext<Store | null>(null);
 
 // One small store for the whole app, saved to the device on every change.
 // Like a single in-memory "table" that is flushed to disk; swap for an API client later.
-export function AppStoreProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AppState>(initialState);
-  const [ready, setReady] = useState(false);
-  const loaded = useRef(false);
+// The provider stays mounted across sign-in/sign-out (the router's Stack lives inside it)
+// and swaps to the signed-in account's saved data when userId changes.
+type Loaded = { userId: string; state: AppState };
+
+export function AppStoreProvider({ userId, children }: { userId: string | null; children: ReactNode }) {
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((raw) => {
-        if (raw) setState({ ...initialState, ...(JSON.parse(raw) as Partial<AppState>) });
-      })
-      .catch(() => {})
-      .finally(() => {
-        loaded.current = true;
-        setReady(true);
-      });
-  }, []);
+    if (!userId) return;
+    let cancelled = false;
+    AsyncStorage.getItem(storageKey(userId))
+      .then((raw) => (raw ? { ...initialState, ...(JSON.parse(raw) as Partial<AppState>) } : initialState))
+      .catch(() => initialState)
+      .then((state) => { if (!cancelled) setLoaded({ userId, state }); });
+    return () => { cancelled = true; };
+  }, [userId]);
+
+  // Only the current account's data counts; anything else is a leftover from the previous account.
+  const ready = !!userId && loaded?.userId === userId;
+  const state = ready ? loaded!.state : initialState;
 
   useEffect(() => {
-    if (loaded.current) AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {});
-  }, [state]);
+    if (loaded) AsyncStorage.setItem(storageKey(loaded.userId), JSON.stringify(loaded.state)).catch(() => {});
+  }, [loaded]);
 
   const update = useCallback<Update>((patch) => {
-    setState((s) => ({ ...s, ...(typeof patch === 'function' ? patch(s) : patch) }));
+    setLoaded((l) => (l ? { ...l, state: { ...l.state, ...(typeof patch === 'function' ? patch(l.state) : patch) } } : l));
   }, []);
 
-  const reset = useCallback(() => setState(initialState), []);
+  const reset = useCallback(() => setLoaded((l) => (l ? { ...l, state: initialState } : l)), []);
 
   const value = useMemo(() => ({ state, update, ready, reset }), [state, update, ready, reset]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

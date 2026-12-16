@@ -1,0 +1,14 @@
+# Local Postgres for the auth API. Credentials match appsettings.Development.json (dev only).
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: sangjit
+      POSTGRES_USER: sangjit
+      POSTGRES_PASSWORD: sangjit_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - sangjit-pg:/var/lib/postgresql/data
+volumes:
+  sangjit-pg:

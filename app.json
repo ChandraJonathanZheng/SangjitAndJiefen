@@ -8,7 +8,8 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.chandrazheng.sangjit"
+      "bundleIdentifier": "com.chandrazheng.sangjit",
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -38,9 +39,13 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Foto dipakai untuk undangan digital kamu."
+          "photosPermission": "Foto dipakai untuk undangan digital kamu.",
+          "microphonePermission": false,
+          "cameraPermission": false
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-apple-authentication"
     ],
     "experiments": {
       "typedRoutes": true

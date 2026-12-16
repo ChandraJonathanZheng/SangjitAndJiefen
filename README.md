@@ -11,6 +11,8 @@ npm install
 npx expo start          # lalu tekan i (iOS simulator) atau scan QR dengan Expo Go
 ```
 
+Jalankan juga API-nya (lihat `backend/README.md`), lalu buat `.env` dari `.env.example`.
+
 Pemeriksaan sebelum commit:
 
 ```bash
@@ -19,6 +21,14 @@ npx expo lint           # lint
 ```
 
 Untuk build ke App Store / Play Store pakai EAS: `npx eas-cli@latest build`. Folder `ios/` dan `android/` tidak disimpan di repo; Expo membuatnya otomatis dari `app.json`.
+
+## Login
+
+Wajib login sebelum masuk app. Daftar cukup **email + password**; masuk bisa lewat email, **Google**, atau **Apple** (Apple hanya muncul di iPhone). Token disimpan di Keychain/Keystore lewat `expo-secure-store`, diperpanjang otomatis, dan dihapus saat **Akun → Keluar**. Data pernikahan disimpan terpisah per akun di HP.
+
+Backend auth ada di [`backend/`](backend/README.md) (ASP.NET Core Identity + PostgreSQL). Atur alamatnya dan client ID Google di `.env` (salin dari `.env.example`).
+
+Google Sign-In dan Apple Sign-In memakai modul native, jadi **tidak jalan di Expo Go**. Pakai development build: `npx expo run:ios` atau `npx eas-cli@latest build --profile development`.
 
 ## Fitur
 
@@ -35,13 +45,16 @@ Untuk build ke App Store / Play Store pakai EAS: `npx eas-cli@latest build`. Fol
 ```
 src/
   app/                    # semua layar (Expo Router)
-    _layout.tsx           # font, store, root stack, modal
+    _layout.tsx           # font, auth guard, store per akun, root stack
+    (auth)/               # masuk & daftar
+    account.tsx           # akun & keluar
     onboarding/           # pilih pihak & nama, shio, tanggal sangjit
     (tabs)/               # 5 tab
       nikah/[stage].tsx   # detail tiap tahap adat
       resepsi/            # daftar tamu, venue, editor, pratinjau
     guest/                # sheet tambah / ubah tamu, QR tamu
     celebrate.tsx         # cap 成 saat sangjit selesai
+  auth/                   # klien API auth, sesi aman, Google/Apple, AuthProvider
   components/             # UI dasar (List, Row, TextButton, SelectField, ...)
   data/                   # konten adat: seserahan, tahapan, shio & ciong
   lib/                    # QR encoder, WhatsApp link, format tanggal/rupiah
@@ -49,7 +62,11 @@ src/
   theme.ts                # token warna, font, jarak
 ```
 
-State disimpan di perangkat lewat AsyncStorage. Belum ada backend.
+State pernikahan disimpan di perangkat lewat AsyncStorage, terpisah per akun.
+
+```
+backend/                  # ASP.NET Core Identity API (auth)
+```
 
 ## Prinsip desain
 
@@ -61,5 +78,6 @@ Mengikuti Design Principle JieFen: kertas ivory hangat, teks tinta, aksen merah 
 - **Rekomendasi tanggal** memakai 3 tanggal contoh. Data Tong Shu asli perlu sumber/almanak di backend.
 - **Link undangan** di pesan WhatsApp masih placeholder `[LINK UNDANGAN AM-xxx]`. Perlu halaman web undangan per tamu.
 - **Check-in** memakai input kode. Scan QR dengan kamera bisa ditambah memakai `expo-camera`.
-- **Sinkron antar pasangan / keluarga** belum ada; data hanya di satu HP.
+- **Sinkron antar pasangan / keluarga** belum ada; data pernikahan masih di HP (per akun), belum di server.
+- **Lupa password** belum ada di app; endpoint-nya sudah ada di API tapi butuh pengirim email.
 - QR encoder di `src/lib/qr.ts` cukup untuk ±53 byte (kode + nama tamu). Ganti dengan library penuh kalau isinya jadi URL panjang.

@@ -9,6 +9,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { AppStoreProvider, useStore } from '@/store/AppStore';
 import { color, font } from '@/theme';
 
@@ -23,37 +24,64 @@ export const headerOptions = {
   contentStyle: { backgroundColor: color.paper },
 };
 
-function Root() {
-  const { ready } = useStore();
-  const [fontsLoaded] = useFonts({ YoungSerif_400Regular, PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold });
-  const show = ready && fontsLoaded;
-
-  useEffect(() => {
-    if (show) SplashScreen.hideAsync().catch(() => {});
-  }, [show]);
-
-  if (!show) return null;
+function AppStack() {
+  const { status } = useAuth();
+  const signedIn = status === 'signedIn';
   return (
-    <>
-      <StatusBar style="dark" />
-      <Stack screenOptions={headerOptions}>
+    <Stack screenOptions={headerOptions}>
+      {/* Login is required before anything else (decided by product). */}
+      <Stack.Protected guard={signedIn} redirectTo="(auth)/login">
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding/index" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding/shio" options={{ title: '' }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="account" options={{ title: 'Akun' }} />
         <Stack.Screen name="guest/add" options={{ presentation: 'formSheet', title: 'Tambah tamu', sheetAllowedDetents: [0.75, 1] }} />
         <Stack.Screen name="guest/[id]" options={{ presentation: 'formSheet', title: 'Ubah tamu', sheetAllowedDetents: [0.75, 1] }} />
         <Stack.Screen name="guest/qr" options={{ presentation: 'formSheet', title: 'QR tamu', sheetAllowedDetents: [0.85] }} />
         <Stack.Screen name="celebrate" options={{ presentation: 'transparentModal', animation: 'fade', headerShown: false }} />
-      </Stack>
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
+        <Stack.Screen name="(auth)/register" options={{ title: '' }} />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+function Root() {
+  const { status } = useAuth();
+  const { ready } = useStore();
+  const [fontsLoaded] = useFonts({ YoungSerif_400Regular, PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold });
+  // Keep the splash until we know who is signed in and their data is loaded.
+  const showApp = fontsLoaded && status !== 'loading' && (status === 'signedOut' || ready);
+
+  useEffect(() => {
+    if (showApp) SplashScreen.hideAsync().catch(() => {});
+  }, [showApp]);
+
+  // The Stack is always rendered so the router has its navigator from the first render.
+  return (
+    <>
+      <StatusBar style="dark" />
+      <AppStack />
     </>
+  );
+}
+
+function WithStore() {
+  const { status, user } = useAuth();
+  return (
+    <AppStoreProvider userId={status === 'signedIn' ? user?.id ?? null : null}>
+      <Root />
+    </AppStoreProvider>
   );
 }
 
 export default function RootLayout() {
   return (
-    <AppStoreProvider>
-      <Root />
-    </AppStoreProvider>
+    <AuthProvider>
+      <WithStore />
+    </AuthProvider>
   );
 }
