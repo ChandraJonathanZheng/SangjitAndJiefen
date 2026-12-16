@@ -13,7 +13,7 @@ public sealed record JoinSpaceRequest(string Code);
 public sealed record MemberDto(string Email, string Role, bool Me);
 public sealed record SpaceDto(Guid Id, string InviteCode, bool Premium, string Role, MemberDto[] Members, JsonElement State, int Version);
 public sealed record GuestInput(string Name, string Side, int Pax, string? Wa);
-public sealed record GuestDto(Guid Id, string Code, string Name, string Side, int Pax, string Wa, bool Sent, DateTimeOffset? ArrivedAt);
+public sealed record GuestDto(Guid Id, string Code, string Token, string Name, string Side, int Pax, string Wa, bool Sent, DateTimeOffset? ArrivedAt, bool? Attending, int? RsvpPax, string? RsvpNote);
 public sealed record CheckInRequest(string Code);
 public sealed record CheckInResult(string Status, GuestDto Guest); // Status: "ok" | "already"
 
@@ -303,7 +303,7 @@ public static class SpaceEndpoints
 
     private static bool IsSide(string? s) => s is "pria" or "wanita";
 
-    private static GuestDto ToDto(Guest g) => new(g.Id, g.Code, g.Name, g.Side, g.Pax, g.Wa, g.Sent, g.ArrivedAt);
+    private static GuestDto ToDto(Guest g) => new(g.Id, g.Code, g.Token, g.Name, g.Side, g.Pax, g.Wa, g.Sent, g.ArrivedAt, g.Attending, g.RsvpPax, g.RsvpNote);
 
     private static IResult Problem(int status, string detail, string? title = null) => Results.Problem(statusCode: status, detail: detail, title: title);
 

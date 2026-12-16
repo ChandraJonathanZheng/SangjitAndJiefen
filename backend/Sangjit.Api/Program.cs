@@ -37,6 +37,7 @@ app.UseAuthorization();
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapSangjitAuthRoutes();
 app.MapSpaceRoutes();
+app.MapInviteRoutes();
 
 app.Run();
 

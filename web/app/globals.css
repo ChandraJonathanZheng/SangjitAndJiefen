@@ -1,0 +1,61 @@
+/* Same tokens as the app (src/theme.ts): white paper, ink text, restrained cinnabar. */
+:root {
+  --paper: #ffffff;
+  --sand: #f8f3ea;
+  --rice: #fffdf8;
+  --ink: #231b17;
+  --muted: #6e5e52;
+  --line: #e2d5c0;
+  --line-strong: #d6c8b1;
+  --zhu: #b8231b;
+  --zhu-deep: #7e1712;
+  --zhu-tint: #f6e1da;
+  --jade: #2f6b4f;
+  --amber: #9a5b00;
+  --serif: 'Young Serif', Georgia, serif;
+  --sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --hanzi: 'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+main { max-width: 480px; margin: 0 auto; padding-bottom: 48px; }
+h1, h2, h3 { font-weight: 400; margin: 0; }
+
+.cover { position: relative; aspect-ratio: 4 / 3; background: var(--zhu-deep); display: flex; align-items: flex-end; overflow: hidden; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover .plate { position: relative; margin: 20px; padding: 16px; background: rgba(35, 27, 23, 0.55); color: #fff8ee; }
+.cover .plate p { margin: 0; font-size: 13px; font-weight: 500; }
+.cover .plate h1 { font-family: var(--serif); font-size: 30px; line-height: 36px; }
+.cover .seal { position: absolute; top: 18px; right: 18px; font-family: var(--hanzi); font-size: 34px; color: #fff8ee; opacity: 0.9; }
+
+.body { padding: 20px; display: flex; flex-direction: column; gap: 24px; }
+.to small { display: block; font-size: 12px; color: var(--muted); }
+.to strong { font-size: 18px; font-weight: 600; }
+.block { border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+.block h2 { font-family: var(--serif); font-size: 22px; line-height: 28px; }
+.muted { color: var(--muted); font-size: 14px; }
+.hz { font-family: var(--hanzi); color: var(--zhu); font-size: 18px; }
+.block img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.qr { align-items: center; text-align: center; }
+.qr svg { width: 180px; height: 180px; }
+.code { font-weight: 600; letter-spacing: 2px; }
+.maps { color: var(--zhu); font-weight: 500; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.foot { display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding-top: 18px; }
+
+/* RSVP */
+.rsvp form { display: flex; flex-direction: column; gap: 14px; }
+.choice { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; background: var(--sand); border: 1px solid var(--line); border-radius: 12px; }
+.choice label { position: relative; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 9px; font-weight: 500; color: var(--muted); cursor: pointer; }
+.choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.choice label:has(input:checked) { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(35, 27, 23, 0.08); }
+.choice label:has(input:focus-visible) { outline: 2px solid var(--zhu); outline-offset: 2px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.field select, .field textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--rice); border: 1px solid var(--line-strong); border-radius: 12px; padding: 12px; min-height: 48px; }
+.field textarea { min-height: 88px; resize: vertical; }
+.btn { font: inherit; font-weight: 600; font-size: 16px; min-height: 52px; border: 0; border-radius: 12px; background: var(--zhu); color: #fff8ee; cursor: pointer; }
+.btn:disabled { background: var(--line); color: var(--muted); cursor: default; }
+.done { color: var(--jade); font-weight: 500; }
+.err { color: var(--amber); font-weight: 500; }
+
+.empty { min-height: 80vh; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 24px; }
+.empty h1 { font-family: var(--serif); font-size: 28px; }

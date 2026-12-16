@@ -15,6 +15,9 @@ type Tab = 'undangan' | 'checkin';
 type Filter = 'semua' | 'belum' | 'sudah';
 
 const meta = (g: Guest) => `${g.code} · Pihak ${g.side} · ${g.pax} orang`;
+// RSVP answer from the invitation page, shown under the guest's name.
+const rsvpText = (g: Guest) =>
+  g.attending === true ? `Hadir ${g.rsvpPax} orang` : g.attending === false ? 'Tidak hadir' : g.sent ? 'Belum konfirmasi' : '';
 
 function GuestRow({ g, open, onToggle }: { g: Guest; open: boolean; onToggle: () => void }) {
   const { state, guests } = useStore();
@@ -48,6 +51,8 @@ function GuestRow({ g, open, onToggle }: { g: Guest; open: boolean; onToggle: ()
         <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${g.name}, ${g.pax} orang. Tampilkan aksi`} style={{ flex: 1, minHeight: 48, justifyContent: 'center' }}>
           <Text style={{ fontFamily: font.semibold, fontSize: 17, color: color.ink }}>{g.name}</Text>
           <Text style={[type.small, { fontSize: 15 }]}>{meta(g)}</Text>
+          {rsvpText(g) ? <Text style={{ fontFamily: font.medium, fontSize: 14, color: g.attending === true ? color.jade : g.attending === false ? color.zhuDeep : color.inkMuted }}>{rsvpText(g)}</Text> : null}
+          {g.rsvpNote ? <Text style={[type.small, { fontStyle: 'italic' }]} numberOfLines={open ? undefined : 1}>{`“${g.rsvpNote}”`}</Text> : null}
         </Pressable>
         {g.sent ? (
           <Text style={{ fontFamily: font.body, fontSize: 16, color: color.inkMuted }}>✓ Terkirim</Text>
@@ -123,6 +128,11 @@ function GuestList() {
   const pending = state.guests.filter((g) => !g.arrivedAt && match(g));
   const arrived = state.guests.filter((g) => g.arrivedAt && match(g)).sort((a, b) => (b.arrivedAt ?? '').localeCompare(a.arrivedAt ?? ''));
   const arrivedPax = state.guests.filter((g) => g.arrivedAt).reduce((a, g) => a + g.pax, 0);
+  const rsvp = {
+    yes: state.guests.reduce((a, g) => a + (g.attending ? g.rsvpPax ?? 0 : 0), 0),
+    no: state.guests.filter((g) => g.attending === false).length,
+    open: state.guests.filter((g) => g.sent && g.attending === null).length,
+  };
 
   const checkIn = async (raw: string) => {
     const c = raw.trim().toUpperCase();
@@ -156,6 +166,7 @@ function GuestList() {
         <>
           <View style={{ gap: 2 }}>
             <Text style={{ fontFamily: font.semibold, fontSize: 20, color: color.ink }}>{`${s.sent} dari ${state.guests.length} terkirim`}</Text>
+            <Text style={[type.small, { fontSize: 15 }]}>{`${rsvp.yes} orang konfirmasi hadir · ${rsvp.no} tidak hadir · ${rsvp.open} belum jawab`}</Text>
             <Pressable onPress={() => router.push('/(tabs)/resepsi/venue')} accessibilityRole="button" style={{ minHeight: 32, justifyContent: 'center' }}>
               <Text style={[type.small, { fontSize: 15 }]}>{s.cap ? `${s.pax} dari ${s.cap} kursi terisi ›` : 'Kapasitas venue belum diisi ›'}</Text>
             </Pressable>

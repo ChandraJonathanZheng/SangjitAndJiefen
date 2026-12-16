@@ -56,6 +56,15 @@ Satu pernikahan = satu `WeddingSpace`, maksimal 2 anggota (pria & wanita). Semua
 | POST | `/space/checkin` | `{ code: "AM-001" }` | `{ status: "ok" \| "already", guest }`, atomik |
 | POST | `/space/premium/dev-unlock` | | **hanya Development**, pengganti In-App Purchase |
 
+Undangan publik (tanpa login, dipakai website `web/`):
+
+| Method | Path | Body | Hasil |
+|---|---|---|---|
+| GET | `/invite/{token}` | | nama tamu, kode, jumlah orang, RSVP, isi undangan, nama & alamat venue. 404 `InviteNotFound` kalau token salah atau pernikahan belum Premium |
+| POST | `/invite/{token}/rsvp` | `{ attending, pax?, note? }` | simpan RSVP. `pax` 1 sampai jumlah undangan, `note` maksimal 300 karakter |
+
+`token` 12 karakter acak per tamu (beda dengan kode AM-001 yang bisa ditebak). Rate limit 30/menit per token. Respons tidak pernah berisi nomor WA, daftar tamu lain, atau kontak PIC venue.
+
 Tulis ke space yang sama dikunci dengan `SELECT … FOR UPDATE`, jadi edit dua HP berurutan, tidak saling menimpa. Nomor tamu (AM-xxx) unik per space.
 
 ## Google & Apple

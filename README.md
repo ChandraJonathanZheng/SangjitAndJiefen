@@ -84,7 +84,8 @@ src/
 Data pernikahan disimpan di server dalam satu **Rumah Pernikahan** yang dipakai berdua. Pasangan pertama membuatnya saat onboarding; pasangan kedua masuk, pilih "Gabung", lalu isi kode 6 huruf dari halaman Akun. Edit langsung tampil di HP sendiri, dikirim ke server setiap ±0,6 detik, dan HP pasangan menarik perubahan tiap 15 detik atau saat app dibuka lagi. Salinan disimpan di HP (AsyncStorage) supaya app tetap bisa dibuka tanpa sinyal; edit yang belum terkirim dicoba lagi otomatis.
 
 ```
-backend/                  # ASP.NET Core API: auth (Identity) + rumah pernikahan + tamu
+backend/                  # ASP.NET Core API: auth (Identity) + rumah pernikahan + tamu + undangan publik
+web/                      # Next.js: halaman undangan per tamu + RSVP (deploy ke Vercel/Netlify)
 ```
 
 ## Prinsip desain
@@ -95,7 +96,7 @@ Mengikuti Design Principle JieFen dan prototipe terbaru: latar putih dengan isia
 
 - **Pembayaran Premium** masih simulasi (tombol langsung membuka Premium). Versi rilis perlu In-App Purchase, misalnya lewat RevenueCat atau StoreKit.
 - **Rekomendasi tanggal** memakai 3 tanggal contoh. Data Tong Shu asli perlu sumber/almanak di backend.
-- **Link undangan** di pesan WhatsApp masih placeholder `[LINK UNDANGAN AM-xxx]`. Perlu halaman web undangan per tamu.
+- **Foto undangan** (cover & foto bagian) masih file lokal di HP, belum di-upload ke server. Website undangan baru menampilkan foto yang berupa URL `https://`; sampai ada upload, halaman tamu tampil tanpa foto (preview WhatsApp pakai gambar amplop bawaan).
 - **Check-in** memakai input kode. Scan QR dengan kamera bisa ditambah memakai `expo-camera`.
 - **Sinkron realtime**: perubahan pasangan muncul lewat polling 15 detik, belum push/WebSocket. Edit di field yang sama oleh dua orang pada detik yang sama: yang terakhir menang (kecuali centang checklist, yang digabung).
 - **Keluar dari rumah pernikahan / ganti pasangan** belum ada di app.

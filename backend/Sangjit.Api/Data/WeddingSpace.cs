@@ -40,7 +40,27 @@ public class Guest
     public string Wa { get; set; } = "";
     public bool Sent { get; set; }
     public DateTimeOffset? ArrivedAt { get; set; }
+
+    // Secret part of the guest's invitation link (/u/{Token}). Random, unlike the guessable
+    // AM-001 code, so nobody can open another guest's invitation by changing a number.
+    public string Token { get; set; } = NewToken();
+
+    // RSVP from the invitation page. Null = not answered yet.
+    public bool? Attending { get; set; }
+    public int? RsvpPax { get; set; }
+    public string? RsvpNote { get; set; }
+    public DateTimeOffset? RsvpAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
     public string Code => "AM-" + Number.ToString("000");
+
+    // 12 characters from 31 look-alike-free symbols: ~59 bits, not guessable.
+    public static string NewToken()
+    {
+        const string alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+        return string.Create(12, alphabet, (span, a) =>
+        {
+            for (var i = 0; i < span.Length; i++) span[i] = a[System.Security.Cryptography.RandomNumberGenerator.GetInt32(a.Length)];
+        });
+    }
 }

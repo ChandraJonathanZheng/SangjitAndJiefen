@@ -41,6 +41,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             b.Property(g => g.Name).HasMaxLength(120);
             b.Property(g => g.Side).HasMaxLength(10);
             b.Property(g => g.Wa).HasMaxLength(32);
+            b.Property(g => g.Token).HasMaxLength(16);
+            b.HasIndex(g => g.Token).IsUnique();
+            b.Property(g => g.RsvpNote).HasMaxLength(300);
             b.Ignore(g => g.Code);
             b.HasOne<WeddingSpace>().WithMany(s => s.Guests).HasForeignKey(g => g.SpaceId).OnDelete(DeleteBehavior.Cascade);
         });

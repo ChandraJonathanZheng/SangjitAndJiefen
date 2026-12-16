@@ -13,6 +13,10 @@ export type Guest = {
   sent: boolean;
   wa: string;
   arrivedAt: string | null; // ISO time of check-in
+  token: string; // secret part of the invitation link
+  attending: boolean | null; // RSVP from the invitation page, null = no answer yet
+  rsvpPax: number | null;
+  rsvpNote: string | null;
 };
 
 export type TimelineItem = { t: string; name: string };

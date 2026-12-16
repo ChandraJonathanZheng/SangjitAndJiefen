@@ -234,6 +234,9 @@ namespace Sangjit.Api.Data.Migrations
                     b.Property<DateTimeOffset?>("ArrivedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool?>("Attending")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -248,6 +251,16 @@ namespace Sangjit.Api.Data.Migrations
                     b.Property<int>("Pax")
                         .HasColumnType("integer");
 
+                    b.Property<DateTimeOffset?>("RsvpAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RsvpNote")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int?>("RsvpPax")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("Sent")
                         .HasColumnType("boolean");
 
@@ -259,12 +272,20 @@ namespace Sangjit.Api.Data.Migrations
                     b.Property<Guid>("SpaceId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
                     b.Property<string>("Wa")
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
 
                     b.HasIndex("SpaceId", "Number")
                         .IsUnique();
