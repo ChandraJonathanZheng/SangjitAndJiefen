@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Sangjit.Api.Auth;
 using Sangjit.Api.Data;
+using Sangjit.Api.Spaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +36,7 @@ app.UseAuthorization();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapSangjitAuthRoutes();
+app.MapSpaceRoutes();
 
 app.Run();
 

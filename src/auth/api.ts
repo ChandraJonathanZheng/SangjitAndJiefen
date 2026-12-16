@@ -25,9 +25,17 @@ const CODES: Record<string, string> = {
   EmailNotVerified: 'Email di akun Google/Apple ini belum terverifikasi.',
   LinkFailed: 'Akun ini tidak bisa dihubungkan. Coba masuk dengan email.',
   ProviderUnavailable: 'Layanan Google/Apple sedang tidak bisa dihubungi. Coba lagi sebentar.',
+  // Rumah Pernikahan (space) endpoints
+  CodeNotFound: 'Kode undangan tidak ditemukan. Cek lagi ke pasanganmu.',
+  SpaceFull: 'Rumah pernikahan ini sudah berisi dua orang.',
+  AlreadyInSpace: 'Akun ini sudah tergabung di rumah pernikahan lain.',
+  PremiumRequired: 'Fitur ini perlu Premium.',
+  SeatsFull: 'Kursi penuh. Ubah kapasitas di venue.',
+  GuestLocked: 'Undangan sudah terkirim, data tamu ini tidak bisa diubah lagi.',
+  GuestNotFound: 'Kode tamu tidak ada di daftar.',
 };
 
-async function readError(res: Response): Promise<ApiError> {
+export async function readError(res: Response): Promise<ApiError> {
   let msg = '';
   try {
     const body = await res.json();
@@ -38,6 +46,7 @@ async function readError(res: Response): Promise<ApiError> {
   }
   if (!msg) {
     if (res.status === 401) msg = 'Email atau password salah.';
+    else if (res.status === 403) msg = 'Kamu tidak punya akses ke data ini.';
     else if (res.status === 429) msg = 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
     else if (res.status >= 500) msg = 'Server sedang bermasalah. Coba lagi sebentar.';
     else msg = 'Permintaan tidak bisa diproses.';

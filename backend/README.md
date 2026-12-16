@@ -40,6 +40,24 @@ Semua di bawah `/auth`, dibatasi 20 request/menit per IP.
 
 Access token berlaku 1 jam, refresh token 30 hari. Logout dilakukan di app (token dihapus dari Keychain/Keystore).
 
+## Rumah Pernikahan (data bersama pasangan)
+
+Satu pernikahan = satu `WeddingSpace`, maksimal 2 anggota (pria & wanita). Semua route di bawah butuh login dan selalu memakai space milik akun itu sendiri, jadi tidak ada id space di URL.
+
+| Method | Path | Body | Hasil |
+|---|---|---|---|
+| GET | `/space` | | space + `state` + anggota, atau 404 `NoSpace` |
+| POST | `/space` | `{ role: "pria" \| "wanita" }` | buat space baru + kode undangan 6 huruf |
+| POST | `/space/join` | `{ code }` | gabung (pihak otomatis kebalikan pasangan). 404 `CodeNotFound`, 409 `SpaceFull` |
+| PATCH | `/space/state` | sebagian field | merge ke dokumen jsonb. `done` digabung per key (`null` = hapus centang) |
+| GET/POST | `/space/guests` | `{ name, side, pax, wa }` | **Premium**. Cek kursi vs `venue.capacity` |
+| PUT/DELETE | `/space/guests/{id}` | | 409 `GuestLocked` kalau undangan sudah terkirim |
+| POST | `/space/guests/{id}/sent` | | tandai terkirim |
+| POST | `/space/checkin` | `{ code: "AM-001" }` | `{ status: "ok" \| "already", guest }`, atomik |
+| POST | `/space/premium/dev-unlock` | | **hanya Development**, pengganti In-App Purchase |
+
+Tulis ke space yang sama dikunci dengan `SELECT … FOR UPDATE`, jadi edit dua HP berurutan, tidak saling menimpa. Nomor tamu (AM-xxx) unik per space.
+
 ## Google & Apple
 
 Konfigurasi di `appsettings.json` → `ExternalAuth` (atau env `ExternalAuth__GoogleClientIds__0=...`):

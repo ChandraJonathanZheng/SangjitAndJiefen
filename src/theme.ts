@@ -3,11 +3,13 @@
 import { Platform } from 'react-native';
 
 export const color = {
-  paper: '#faf6ee', // page background (warm ivory)
+  paper: '#ffffff', // page background
+  sand: '#f8f3ea', // quiet fills: search field, notes, role seals
   rice: '#fffdf8', // inputs, sheets
   ink: '#231b17', // body text
   inkMuted: '#6e5e52', // secondary text
   hairline: '#e2d5c0', // dividers
+  lineStrong: '#d6c8b1', // input borders
   zhu: '#b8231b', // cinnabar accent
   zhuDeep: '#7e1712', // destructive / pressed
   zhuTint: '#f6e1da',
@@ -27,8 +29,8 @@ export const font = {
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, page: 20 } as const;
 
-// Stationery corners: sharp, not pill-shaped.
-export const radius = { seal: 2, sheet: 16 } as const;
+// Seals stay sharp; controls are softly rounded, dialogs more so (from the updated prototype).
+export const radius = { seal: 2, control: 12, panel: 16, sheet: 24 } as const;
 
 export const type = {
   title: { fontFamily: font.display, fontSize: 28, lineHeight: 34, color: color.ink },

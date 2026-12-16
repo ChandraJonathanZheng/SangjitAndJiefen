@@ -9,8 +9,8 @@ import { color, font, space } from '@/theme';
 
 export default function GuestQr() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { state, update } = useStore();
-  const g = state.guests.find((x) => String(x.id) === id);
+  const { state, guests } = useStore();
+  const g = state.guests.find((x) => x.id === id);
   if (!g) return <Screen><Body>Tamu tidak ditemukan.</Body></Screen>;
   const canWa = !g.sent && !!waNumber(g.wa);
 
@@ -21,9 +21,9 @@ export default function GuestQr() {
         : canWa ? (
           <PrimaryButton label="Kirim via WA" onPress={async () => {
             await Linking.openURL(waUrl(g, state.role, state.nameA, state.nameB));
-            update((s) => ({ guests: s.guests.map((x) => (x.id === g.id ? { ...x, sent: true } : x)) }));
+            await guests.markSent(g.id).catch(() => {});
           }} />
-        ) : <TextButton align="center" label="Isi nomor WA dulu" onPress={() => { router.back(); router.push({ pathname: '/guest/[id]', params: { id: String(g.id) } }); }} />
+        ) : <TextButton align="center" label="Isi nomor WA dulu" onPress={() => { router.back(); router.push({ pathname: '/guest/[id]', params: { id: g.id } }); }} />
       }
     >
       <View style={{ alignItems: 'center', gap: space.sm }}>

@@ -11,15 +11,24 @@ const PAX = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 
 // Shared by "Tambah tamu" and "Ubah tamu". seatsLeft = free seats; counted = seats this guest already holds (0 when new).
 export function GuestForm({ initial, seatsLeft, counted, submitLabel, onSubmit, onDelete }: {
-  initial: GuestDraft; seatsLeft: number; counted: number; submitLabel: string; onSubmit: (g: GuestDraft) => void; onDelete?: () => void;
+  initial: GuestDraft; seatsLeft: number; counted: number; submitLabel: string; onSubmit: (g: GuestDraft) => Promise<void>; onDelete?: () => Promise<void>;
 }) {
   const [g, setG] = useState<GuestDraft>(initial);
   const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  // Saves go to the server; show its message (e.g. seats taken by the partner meanwhile).
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError('');
+    try { await fn(); } catch (e) { setError((e as Error).message); setBusy(false); }
+  };
   const over = g.pax - counted > seatsLeft;
-  const ok = g.name.trim().length > 0 && !over;
+  const ok = g.name.trim().length > 0 && !over && !busy;
 
   return (
-    <Screen footer={<PrimaryButton label={submitLabel} disabled={!ok} onPress={() => onSubmit({ ...g, name: g.name.trim(), wa: g.wa.trim() })} />}>
+    <Screen footer={<PrimaryButton label={submitLabel} disabled={!ok} onPress={() => run(() => onSubmit({ ...g, name: g.name.trim(), wa: g.wa.trim() }))} />}>
+      {error ? <Warn>{error}</Warn> : null}
       <Field label="Nama" value={g.name} onChangeText={(v) => setG({ ...g, name: v })} autoCapitalize="words" autoFocus={!initial.name} />
       <Field label="Nomor WhatsApp" value={g.wa} onChangeText={(v) => setG({ ...g, wa: phoneChars(v) })} keyboardType="phone-pad" placeholder="08xx xxxx xxxx" hint="Untuk tombol Kirim via WA. Boleh diisi nanti." />
       <View style={{ flexDirection: 'row', gap: space.md }}>
@@ -33,7 +42,7 @@ export function GuestForm({ initial, seatsLeft, counted, submitLabel, onSubmit, 
             <Warn>{`Hapus ${initial.name} dari daftar? Kode tamunya tidak bisa dipakai lagi.`}</Warn>
             <View style={{ flexDirection: 'row', gap: space.xl }}>
               <TextButton label="Batal" tone="ink" onPress={() => setConfirm(false)} />
-              <TextButton label="Hapus" tone="danger" onPress={onDelete} />
+              <TextButton label="Hapus" tone="danger" onPress={() => run(onDelete)} />
             </View>
           </View>
         ) : (

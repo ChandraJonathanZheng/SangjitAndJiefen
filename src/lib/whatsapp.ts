@@ -1,6 +1,6 @@
 import type { Guest, Role } from '@/store/types';
 
-export const guestCode = (g: Pick<Guest, 'id'>) => 'AM-' + String(g.id).padStart(3, '0');
+export const guestCode = (g: Pick<Guest, 'code'>) => g.code;
 
 // Indonesian numbers: 08xx → 628xx. Returns '' when too short to be a number.
 export const waNumber = (v?: string) => {

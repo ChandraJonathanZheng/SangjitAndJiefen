@@ -3,15 +3,19 @@ import type { Shio } from '@/data/shio';
 export type Role = 'pria' | 'wanita';
 export type GuestSide = 'pria' | 'wanita';
 
+// Guests live in their own server table (check-in happens from several phones at once).
 export type Guest = {
-  id: number;
+  id: string;
+  code: string; // AM-001, printed in the QR
   name: string;
   side: GuestSide;
   pax: number;
   sent: boolean;
   wa: string;
-  arrivedAt?: string; // "HH.MM" when checked in
+  arrivedAt: string | null; // ISO time of check-in
 };
+
+export type TimelineItem = { t: string; name: string };
 
 export type Parent = { shio: Shio; dead: boolean };
 export type ParentId = 'ap' | 'ip' | 'aw' | 'iw';
@@ -44,9 +48,9 @@ export type Invitation = {
   order: InvModule[];
 };
 
-export type AppState = {
+// Planning data shared by the couple through their "Rumah Pernikahan" on the server.
+export type SharedState = {
   onboarded: boolean;
-  role: Role;
   nameA: string; // groom
   nameB: string; // bride
   shioA: Shio;
@@ -58,11 +62,18 @@ export type AppState = {
   sangjitDone: boolean;
   peek: boolean;
   nominalSusu: string;
-  premium: boolean;
-  guests: Guest[];
-  nextGuestId: number;
+  jam: string; // sangjit start time
+  lokasi: string;
+  alamat: string;
+  sjTl: TimelineItem[];
   venue: Venue;
   invitation: Invitation;
-  invitationDraft: Invitation | null; // open editor's unsaved copy
   nextSectionId: number;
+};
+
+export type AppState = SharedState & {
+  role: Role; // from this account's membership
+  premium: boolean; // per wedding, set by the server
+  guests: Guest[];
+  invitationDraft: Invitation | null; // open editor's unsaved copy, this phone only
 };

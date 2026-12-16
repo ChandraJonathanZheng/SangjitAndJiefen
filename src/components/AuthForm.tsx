@@ -64,7 +64,7 @@ export function SocialButtons({ busy, run }: { busy: boolean; run: (fn: () => Pr
         <AppleAuthentication.AppleAuthenticationButton
           buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
           buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-          cornerRadius={radius.seal}
+          cornerRadius={radius.control}
           style={{ height: 48, opacity: busy ? 0.5 : 1 }}
           onPress={() => !busy && run(signInWithApple)}
         />
