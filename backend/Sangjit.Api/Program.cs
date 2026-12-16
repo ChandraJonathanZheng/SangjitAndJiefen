@@ -24,11 +24,9 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database;
-    // Until the first migration exists (`dotnet ef migrations add InitialIdentity`), create the tables
-    // directly so the API runs on day one. Drop the dev database once you start using migrations.
-    if (db.GetMigrations().Any()) await db.MigrateAsync();
-    else await db.EnsureCreatedAsync();
+    // Dev convenience: apply pending migrations on start. In production run `dotnet ef database update`
+    // (or a migration bundle) as a deploy step instead, so several instances never migrate at once.
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 }
 
 app.UseRateLimiter();

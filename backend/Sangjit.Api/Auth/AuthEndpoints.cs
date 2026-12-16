@@ -16,14 +16,18 @@ public static class AuthEndpoints
         auth.MapPost("/google", async (GoogleLoginRequest req, IExternalTokenValidator validator, UserManager<AppUser> users, SignInManager<AppUser> signIn, CancellationToken ct) =>
         {
             if (string.IsNullOrWhiteSpace(req.IdToken)) return Results.Problem(statusCode: 400, detail: "MissingToken");
-            var id = await validator.ValidateGoogleAsync(req.IdToken, ct);
+            ExternalIdentity? id;
+            try { id = await validator.ValidateGoogleAsync(req.IdToken, ct); }
+            catch (ExternalProviderUnavailableException) { return Results.Problem(statusCode: 503, detail: "ProviderUnavailable"); }
             return id is null ? Results.Problem(statusCode: 401, detail: "InvalidToken") : await SignInExternalAsync(id, users, signIn);
         });
 
         auth.MapPost("/apple", async (AppleLoginRequest req, IExternalTokenValidator validator, UserManager<AppUser> users, SignInManager<AppUser> signIn, CancellationToken ct) =>
         {
             if (string.IsNullOrWhiteSpace(req.IdentityToken) || string.IsNullOrWhiteSpace(req.RawNonce)) return Results.Problem(statusCode: 400, detail: "MissingToken");
-            var id = await validator.ValidateAppleAsync(req.IdentityToken, req.RawNonce, ct);
+            ExternalIdentity? id;
+            try { id = await validator.ValidateAppleAsync(req.IdentityToken, req.RawNonce, ct); }
+            catch (ExternalProviderUnavailableException) { return Results.Problem(statusCode: 503, detail: "ProviderUnavailable"); }
             if (id is null) return Results.Problem(statusCode: 401, detail: "InvalidToken");
             return await SignInExternalAsync(id with { Name = Trim(req.FullName) }, users, signIn);
         });

@@ -5,8 +5,10 @@ import { Platform } from 'react-native';
 // Google and Apple sign-in return an ID token (a signed JWT). The app sends it to our API,
 // which checks the signature and audience before creating a session. The app never trusts it itself.
 
-const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '';
-const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '';
+// OAuth client IDs are public by design (they ship inside every app), so defaults live in code.
+// Override per environment with EXPO_PUBLIC_* variables if you add a staging project.
+const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '415991226561-dkjki60lup6c164qnillck832pnhop32.apps.googleusercontent.com';
+const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || '415991226561-d739bl43iejb06b3v73nvkatc082f7mc.apps.googleusercontent.com';
 
 export const googleConfigured = !!GOOGLE_WEB_CLIENT_ID;
 

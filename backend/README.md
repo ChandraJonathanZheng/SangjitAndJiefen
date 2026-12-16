@@ -9,17 +9,17 @@ Auth untuk app Sangjit & Jiefen: daftar dengan email + password, masuk dengan em
 cd backend
 docker compose up -d                       # Postgres di localhost:5432
 cd Sangjit.Api
-dotnet run                                 # http://0.0.0.0:5080, tabel dibuat otomatis di Development
+dotnet run                                 # http://0.0.0.0:5080, migration dijalankan otomatis di Development
 ```
 
 Lalu di root repo, isi `.env` (lihat `.env.example`): `EXPO_PUBLIC_API_URL=http://<IP-laptop>:5080` kalau tes di HP asli.
 
-Begitu mulai pakai migration (disarankan sebelum production):
+Migration ada di `Data/Migrations` (`InitialIdentity`). Untuk perubahan skema berikutnya:
 
 ```bash
-dotnet tool install -g dotnet-ef
-dotnet ef migrations add InitialIdentity
-dotnet ef database update
+dotnet tool install -g dotnet-ef --version 10.0.16
+dotnet ef migrations add NamaPerubahan -o Data/Migrations
+dotnet ef database update      # di production jalankan sebagai langkah deploy
 ```
 
 ## Endpoint
@@ -44,7 +44,7 @@ Access token berlaku 1 jam, refresh token 30 hari. Logout dilakukan di app (toke
 
 Konfigurasi di `appsettings.json` → `ExternalAuth` (atau env `ExternalAuth__GoogleClientIds__0=...`):
 
-- `GoogleClientIds`: OAuth **Web** client ID (yang dipakai app sebagai `webClientId`), opsional ditambah client ID iOS/Android.
+- `GoogleClientIds`: sudah diisi Web client ID dan iOS client ID project Google "Sangjit". Token dari app memakai Web client ID sebagai audience.
 - `AppleBundleIds`: bundle ID app iOS (`com.chandrazheng.sangjit`).
 
 API memverifikasi tanda tangan ID token ke kunci publik Google/Apple (OpenID Connect discovery), mengecek issuer, audience, masa berlaku, dan untuk Apple juga nonce.

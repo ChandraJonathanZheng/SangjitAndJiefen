@@ -24,6 +24,7 @@ const CODES: Record<string, string> = {
   InvalidToken: 'Login tidak bisa diverifikasi. Coba lagi.',
   EmailNotVerified: 'Email di akun Google/Apple ini belum terverifikasi.',
   LinkFailed: 'Akun ini tidak bisa dihubungkan. Coba masuk dengan email.',
+  ProviderUnavailable: 'Layanan Google/Apple sedang tidak bisa dihubungi. Coba lagi sebentar.',
 };
 
 async function readError(res: Response): Promise<ApiError> {

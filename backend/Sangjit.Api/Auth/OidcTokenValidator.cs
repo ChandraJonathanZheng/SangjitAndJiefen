@@ -52,7 +52,16 @@ public sealed class OidcTokenValidator(IOptions<ExternalAuthOptions> options, IL
 
         for (var attempt = 0; attempt < 2; attempt++)
         {
-            var config = await manager.GetConfigurationAsync(ct);
+            OpenIdConnectConfiguration config;
+            try
+            {
+                config = await manager.GetConfigurationAsync(ct);
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                log.LogError(e, "Could not load OIDC configuration from {Url}", manager.MetadataAddress);
+                throw new ExternalProviderUnavailableException(manager.MetadataAddress, e);
+            }
             var result = await _handler.ValidateTokenAsync(token, new TokenValidationParameters
             {
                 ValidIssuers = issuers,
