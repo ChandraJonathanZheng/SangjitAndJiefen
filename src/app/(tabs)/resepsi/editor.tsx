@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, Pressable, Switch, Text, View } from 'react-native';
+import { Pressable, Switch, Text, View } from 'react-native';
 
-import { Field, List, PrimaryButton, Screen, Section, Small, TextButton, Warn } from '@/components/ui';
-import { pickInvitationPhoto } from '@/lib/pickImage';
+import { PhotoField } from '@/components/PhotoField';
+import { Field, List, PrimaryButton, Screen, Section, Small, TextButton } from '@/components/ui';
 import { useStore } from '@/store/AppStore';
 import type { Invitation, InvModule, InvSection } from '@/store/types';
 import { color, font, space, type } from '@/theme';
@@ -21,22 +21,11 @@ const move = <T,>(a: T[], i: number, dir: number) => {
 
 function SectionEditor({ sec, onSave, onCancel }: { sec: InvSection; onSave: (s: InvSection) => void; onCancel: () => void }) {
   const [d, setD] = useState(sec);
-  const [err, setErr] = useState('');
   return (
     <View style={{ gap: space.md, paddingVertical: space.md }}>
       <Field label="Judul bagian" value={d.title} onChangeText={(v) => setD({ ...d, title: v })} />
       <Field label="Isi" value={d.body} onChangeText={(v) => setD({ ...d, body: v })} multiline />
-      {d.photo ? <Image source={{ uri: d.photo }} style={{ width: '100%', aspectRatio: 3 / 2 }} accessibilityIgnoresInvertColors /> : null}
-      <View style={{ flexDirection: 'row', gap: space.xl }}>
-        <TextButton tone="ink" label={d.photo ? 'Ganti foto' : 'Tambah foto'} onPress={async () => {
-          const r = await pickInvitationPhoto([3, 2]);
-          if (!r) return;
-          if ('error' in r) setErr(r.error); else { setErr(''); setD({ ...d, photo: r.uri }); }
-        }} />
-        {d.photo ? <TextButton tone="ink" label="Hapus foto" onPress={() => setD({ ...d, photo: '' })} /> : null}
-      </View>
-      <Small>Foto 3:2, minimal 1200×800 px, JPG/PNG/WebP, maks 5 MB.</Small>
-      {err ? <Warn>{err}</Warn> : null}
+      <PhotoField uri={d.photo} aspect={[3, 2]} hint="Rasio 3:2, minimal 1200×800 px. JPG, PNG, atau WebP, maks 5 MB." onChange={(photo) => setD((x) => ({ ...x, photo }))} />
       <View style={{ flexDirection: 'row', gap: space.xl, justifyContent: 'flex-end' }}>
         <TextButton tone="ink" label="Batal" onPress={onCancel} />
         <TextButton label="Simpan bagian" onPress={() => d.title.trim() && onSave({ ...d, title: d.title.trim() })} />
@@ -54,7 +43,6 @@ export default function InvitationEditor() {
   const setD = (patch: Partial<Invitation>) => update((s) => ({ invitationDraft: { ...(s.invitationDraft ?? s.invitation), ...patch } }));
   const dirty = JSON.stringify(d) !== JSON.stringify(state.invitation);
   const [editSec, setEditSec] = useState<number | null>(null);
-  const [heroErr, setHeroErr] = useState('');
 
   const addSection = () => {
     const id = state.nextSectionId;
@@ -78,17 +66,7 @@ export default function InvitationEditor() {
       }
     >
       <Section label="Foto utama">
-        {d.photo ? <Image source={{ uri: d.photo }} style={{ width: '100%', aspectRatio: 4 / 3 }} accessibilityIgnoresInvertColors /> : <View style={{ aspectRatio: 4 / 3, backgroundColor: color.zhuTint, alignItems: 'center', justifyContent: 'center' }}><Small>Belum ada foto</Small></View>}
-        <View style={{ flexDirection: 'row', gap: space.xl }}>
-          <TextButton tone="ink" label={d.photo ? 'Ganti foto' : 'Pilih foto'} onPress={async () => {
-            const r = await pickInvitationPhoto([4, 3]);
-            if (!r) return;
-            if ('error' in r) setHeroErr(r.error); else { setHeroErr(''); setD({ photo: r.uri }); }
-          }} />
-          {d.photo ? <TextButton tone="ink" label="Hapus foto" onPress={() => setD({ photo: '' })} /> : null}
-        </View>
-        <Small>Foto 4:3, minimal 1600×1200 px, JPG/PNG/WebP, maks 5 MB.</Small>
-        {heroErr ? <Warn>{heroErr}</Warn> : null}
+        <PhotoField uri={d.photo} aspect={[4, 3]} hint="Rasio 4:3, minimal 1600×1200 px. JPG, PNG, atau WebP, maks 5 MB." onChange={(photo) => setD({ photo })} />
       </Section>
 
       <Section label="Isi utama">

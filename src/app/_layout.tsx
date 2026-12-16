@@ -36,9 +36,11 @@ function AppStack() {
         <Stack.Screen name="onboarding/shio" options={{ title: '' }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="account" options={{ title: 'Akun' }} />
-        <Stack.Screen name="guest/add" options={{ presentation: 'formSheet', title: 'Tambah tamu', sheetAllowedDetents: [0.75, 1] }} />
-        <Stack.Screen name="guest/[id]" options={{ presentation: 'formSheet', title: 'Ubah tamu', sheetAllowedDetents: [0.75, 1] }} />
-        <Stack.Screen name="guest/qr" options={{ presentation: 'formSheet', title: 'QR tamu', sheetAllowedDetents: [0.85] }} />
+        {/* Full screens, not form sheets: the keyboard hid the sheet's submit button, and QR → edit needs to stack. */}
+        <Stack.Screen name="guest/add" options={{ title: 'Tambah tamu' }} />
+        <Stack.Screen name="guest/[id]" options={{ title: 'Ubah tamu' }} />
+        <Stack.Screen name="guest/qr" options={{ title: 'QR tamu' }} />
+        <Stack.Screen name="guest/scan" options={{ title: 'Pindai QR tamu' }} />
         <Stack.Screen name="celebrate" options={{ presentation: 'transparentModal', animation: 'fade', headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>

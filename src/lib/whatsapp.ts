@@ -2,11 +2,13 @@ import type { Guest, Role } from '@/store/types';
 
 export const guestCode = (g: Pick<Guest, 'id'>) => 'AM-' + String(g.id).padStart(3, '0');
 
-// Indonesian numbers: 08xx → 628xx. Returns '' when too short to be a number.
+// Indonesian numbers: 08xx, 8xx and +62 08xx → 628xx. Returns '' when the length cannot be a phone number.
 export const waNumber = (v?: string) => {
   let d = String(v || '').replace(/\D/g, '');
   if (d.startsWith('0')) d = '62' + d.slice(1);
-  return d.length >= 10 ? d : '';
+  else if (d.startsWith('8')) d = '62' + d;
+  else if (d.startsWith('620')) d = '62' + d.slice(3);
+  return d.length >= 10 && d.length <= 15 ? d : '';
 };
 
 // Greeting follows the time in WIB (UTC+7), not the phone's time zone.
@@ -26,3 +28,6 @@ export const waUrl = (g: Guest, role: Role, nameA: string, nameB: string) =>
   `https://wa.me/${waNumber(g.wa)}?text=${encodeURIComponent(waMessage(g, role, nameA, nameB))}`;
 
 export const qrPayload = (g: Guest) => `SANGJIT ${guestCode(g)} ${g.name} (${g.pax} orang)`;
+
+// Reads the guest code from a scanned QR, or '' when the QR is not one of ours.
+export const codeFromQr = (data: string) => /^SANGJIT (AM-\d{3,})(?:\s|$)/.exec(data.trim())?.[1] ?? '';

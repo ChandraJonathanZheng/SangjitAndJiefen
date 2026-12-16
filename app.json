@@ -41,7 +41,15 @@
         {
           "photosPermission": "Foto dipakai untuk undangan digital kamu.",
           "microphonePermission": false,
-          "cameraPermission": false
+          "cameraPermission": "Kamera dipakai untuk memindai QR tamu saat check-in."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Kamera dipakai untuk memindai QR tamu saat check-in.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ],
       "expo-secure-store",

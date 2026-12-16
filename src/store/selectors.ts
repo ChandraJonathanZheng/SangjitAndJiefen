@@ -57,5 +57,7 @@ export function seats(s: AppState) {
   const pax = s.guests.reduce((a, g) => a + g.pax, 0);
   const cap = parseInt(s.venue.capacity, 10) || 0;
   const left = cap - pax;
-  return { pax, cap, left, canAdd: cap > 0 && left > 0, sent: s.guests.filter((g) => g.sent).length };
+  // No capacity filled in yet means no limit, not "full".
+  const arrivedPax = s.guests.reduce((a, g) => a + (g.arrivedAt ? g.pax : 0), 0);
+  return { pax, cap, arrivedPax, left: cap > 0 ? left : null, canAdd: cap === 0 || left > 0, sent: s.guests.filter((g) => g.sent).length };
 }

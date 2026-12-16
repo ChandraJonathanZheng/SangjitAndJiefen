@@ -1,23 +1,42 @@
 // Small set of building blocks that encode the JieFen design principles:
 // continuous lists with fine dividers, text actions instead of outlined buttons,
 // one solid cinnabar action per screen, compact status text instead of pills.
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
-  Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
   type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon, type IconName } from '@/components/Icon';
 import { color, font, radius, space, type } from '@/theme';
 
+// How much of a view the keyboard covers. Measured on screen instead of assumed, so it is right with
+// or without a header or tab bar, and 0 when Android already resized the window.
+function useKeyboardOverlap() {
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  const [overlap, setOverlap] = useState(0);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', (e) => {
+      ref.current?.measureInWindow((_x, y, _w, h) => {
+        setOverlap(Math.min(e.endCoordinates.height, Math.max(0, y + h - e.endCoordinates.screenY)));
+      });
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => setOverlap(0));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+  return { ref, overlap };
+}
+
 export function Screen({ children, footer, scroll = true }: { children: ReactNode; footer?: ReactNode; scroll?: boolean }) {
+  const { ref, overlap } = useKeyboardOverlap();
   const body = (
     <View style={styles.body}>{children}</View>
   );
   return (
-    <View style={styles.screen}>
-      {scroll ? <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">{body}</ScrollView> : body}
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+    <View ref={ref} collapsable={false} style={[styles.screen, { paddingBottom: overlap }]}>
+      {scroll ? <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">{body}</ScrollView> : body}
+      {footer ? <View style={[styles.footer, overlap > 0 && { paddingBottom: space.md }]}>{footer}</View> : null}
     </View>
   );
 }
@@ -105,7 +124,7 @@ export function StatusText({ done, label }: { done: boolean; label?: string }) {
   );
 }
 
-export function PrimaryButton({ label, onPress, disabled, tone = 'zhu' }: { label: string; onPress: () => void; disabled?: boolean; tone?: 'zhu' | 'jade' | 'danger' }) {
+export function PrimaryButton({ label, onPress, disabled, icon, tone = 'zhu' }: { label: string; onPress: () => void; disabled?: boolean; icon?: IconName; tone?: 'zhu' | 'jade' | 'danger' }) {
   const bg = disabled ? color.hairline : tone === 'jade' ? color.jade : tone === 'danger' ? color.zhuDeep : color.zhu;
   return (
     <Pressable
@@ -114,19 +133,74 @@ export function PrimaryButton({ label, onPress, disabled, tone = 'zhu' }: { labe
       accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [styles.primary, { backgroundColor: bg }, pressed && !disabled && { opacity: 0.85 }]}
     >
+      {icon ? <Icon name={icon} size={22} color={disabled ? color.inkMuted : color.onZhu} /> : null}
       <Text style={[styles.primaryText, disabled && { color: color.inkMuted }]}>{label}</Text>
     </Pressable>
   );
 }
 
-export function TextButton({ label, onPress, tone = 'zhu', align = 'flex-start', accessibilityLabel }: {
-  label: string; onPress: () => void; tone?: 'zhu' | 'ink' | 'danger'; align?: ViewStyle['alignSelf']; accessibilityLabel?: string;
+// Secondary action with a visible button shape, for actions that must not be mistaken for text.
+export function OutlineButton({ label, onPress, icon, tone = 'zhu', compact, accessibilityLabel }: {
+  label: string; onPress: () => void; icon?: IconName; tone?: 'zhu' | 'ink'; compact?: boolean; accessibilityLabel?: string;
+}) {
+  const c = tone === 'ink' ? color.ink : color.zhu;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} hitSlop={compact ? 6 : 0} style={({ pressed }) => [styles.outline, compact && styles.outlineCompact, { borderColor: tone === 'ink' ? color.border : c }, pressed && styles.pressed]}>
+      {icon ? <Icon name={icon} size={20} color={c} /> : null}
+      <Text style={{ fontFamily: font.medium, fontSize: 15, color: c }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function TextButton({ label, onPress, icon, tone = 'zhu', align = 'flex-start', accessibilityLabel }: {
+  label: string; icon?: IconName; onPress: () => void; tone?: 'zhu' | 'ink' | 'danger'; align?: ViewStyle['alignSelf']; accessibilityLabel?: string;
 }) {
   const c = tone === 'ink' ? color.ink : tone === 'danger' ? color.zhuDeep : color.zhu;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} hitSlop={8} style={({ pressed }) => [styles.textBtn, { alignSelf: align }, pressed && styles.pressed]}>
+      {icon ? <Icon name={icon} size={22} color={c} /> : null}
       <Text style={{ fontFamily: font.medium, fontSize: 15, color: c }}>{label}</Text>
     </Pressable>
+  );
+}
+
+// Underlined tabs: switch between two views of the same screen.
+export function TabBar<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <View style={styles.tabs} accessibilityRole="tablist">
+      {options.map((o) => {
+        const on = o.id === value;
+        return (
+          <Pressable key={o.id} onPress={() => onChange(o.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={[styles.tab, on && { borderBottomColor: color.zhu }]}>
+            <Text style={{ fontFamily: on ? font.semibold : font.body, fontSize: 16, color: on ? color.zhu : color.inkMuted }}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function FilterChips<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: string; count: number }[]; onChange: (v: T) => void }) {
+  return (
+    <View style={styles.chips}>
+      {options.map((o) => {
+        const on = o.id === value;
+        return (
+          <Pressable key={o.id} onPress={() => onChange(o.id)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${o.label}, ${o.count}`} hitSlop={{ top: 4, bottom: 4 }} style={[styles.chip, on && { backgroundColor: color.zhuTint, borderColor: color.zhuTint }]}>
+            <Text numberOfLines={1} style={{ fontFamily: on ? font.semibold : font.body, fontSize: 14, color: on ? color.zhu : color.ink }}>{`${o.label} ${o.count}`}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function SearchField({ label, ...input }: TextInputProps & { label: string }) {
+  return (
+    <View style={styles.search}>
+      <Icon name="search" size={20} color={color.inkMuted} />
+      <TextInput placeholder={label} placeholderTextColor={color.inkMuted} autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing" {...input} accessibilityLabel={label} style={styles.searchInput} />
+    </View>
   );
 }
 
@@ -145,12 +219,12 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   );
 }
 
-export function Field({ label, hint, ...input }: TextInputProps & { label: string; hint?: string }) {
+export function Field({ label, hint, error, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {
   return (
     <View style={styles.field}>
       <Text style={type.label}>{label}</Text>
-      <TextInput placeholderTextColor={color.inkMuted} {...input} accessibilityLabel={label} style={[styles.input, input.multiline && { minHeight: 96, paddingTop: 10, textAlignVertical: 'top' }]} />
-      {hint ? <Text style={type.caption}>{hint}</Text> : null}
+      <TextInput placeholderTextColor={color.inkMuted} {...input} accessibilityLabel={label} style={[styles.input, !!error && { borderColor: color.zhu }, input.multiline && { minHeight: 96, paddingTop: 10, textAlignVertical: 'top' }]} />
+      {error ? <Text accessibilityRole="alert" style={[type.caption, { color: color.zhu }]}>{error}</Text> : hint ? <Text style={type.caption}>{hint}</Text> : null}
     </View>
   );
 }
@@ -205,14 +279,22 @@ export const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingVertical: 10 },
   rowMain: { flex: 1, gap: 2 },
   pressed: { opacity: 0.6 },
-  primary: { minHeight: 52, borderRadius: radius.seal, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
+  primary: { flexDirection: 'row', gap: 10, minHeight: 52, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
   primaryText: { fontFamily: font.semibold, fontSize: 16, color: color.onZhu },
-  textBtn: { minHeight: 44, justifyContent: 'center' },
+  textBtn: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  outline: { flexDirection: 'row', gap: space.sm, minHeight: 46, paddingHorizontal: space.lg, borderWidth: 1, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center' },
+  outlineCompact: { minHeight: 34, paddingHorizontal: space.md },
+  tabs: { flexDirection: 'row', gap: space.xxl, borderBottomWidth: 1, borderBottomColor: color.hairline },
+  tab: { minHeight: 44, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent', marginBottom: -1 },
+  chips: { flexDirection: 'row', gap: space.sm },
+  chip: { flexGrow: 1, flexShrink: 1, minHeight: 38, paddingHorizontal: space.sm, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.border, borderRadius: radius.control },
+  search: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 46, paddingHorizontal: space.lg, backgroundColor: color.sand, borderRadius: radius.control },
+  searchInput: { flex: 1, minHeight: 46, fontFamily: font.body, fontSize: 16, color: color.ink },
   seg: { flexDirection: 'row', gap: 4, padding: 4, backgroundColor: color.hairline, borderRadius: 8 },
   segItem: { flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 6 },
   segOn: { backgroundColor: color.rice },
   field: { gap: 4 },
-  input: { minHeight: 46, borderWidth: 1, borderColor: '#cdbfa8', borderRadius: radius.seal, backgroundColor: color.rice, paddingHorizontal: 12, fontFamily: font.body, fontSize: 16, color: color.ink },
+  input: { minHeight: 46, borderWidth: 1, borderColor: color.border, borderRadius: radius.control, backgroundColor: color.rice, paddingHorizontal: 12, fontFamily: font.body, fontSize: 16, color: color.ink },
   select: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   backdrop: { flex: 1, backgroundColor: 'rgba(35,27,23,0.35)' },
   sheet: { backgroundColor: color.paper, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.page },

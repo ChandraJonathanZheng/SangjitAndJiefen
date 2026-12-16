@@ -1,29 +1,25 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { Linking, Text, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { Text, View } from 'react-native';
 
 import { QrCode } from '@/components/QrCode';
-import { Body, PrimaryButton, Screen, Small, TextButton } from '@/components/ui';
-import { guestCode, qrPayload, waNumber, waUrl } from '@/lib/whatsapp';
+import { Body, PrimaryButton, Screen, Small } from '@/components/ui';
+import { useGuestActions } from '@/lib/useGuestActions';
+import { guestCode, qrPayload } from '@/lib/whatsapp';
 import { useStore } from '@/store/AppStore';
 import { color, font, space } from '@/theme';
 
 export default function GuestQr() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { state, update } = useStore();
+  const { state } = useStore();
+  const { send } = useGuestActions();
   const g = state.guests.find((x) => String(x.id) === id);
   if (!g) return <Screen><Body>Tamu tidak ditemukan.</Body></Screen>;
-  const canWa = !g.sent && !!waNumber(g.wa);
 
   return (
     <Screen
       footer={
         g.sent ? <Text style={{ textAlign: 'center', fontFamily: font.medium, color: color.jade }}>Undangan terkirim</Text>
-        : canWa ? (
-          <PrimaryButton label="Kirim via WA" onPress={async () => {
-            await Linking.openURL(waUrl(g, state.role, state.nameA, state.nameB));
-            update((s) => ({ guests: s.guests.map((x) => (x.id === g.id ? { ...x, sent: true } : x)) }));
-          }} />
-        ) : <TextButton align="center" label="Isi nomor WA dulu" onPress={() => { router.back(); router.push({ pathname: '/guest/[id]', params: { id: String(g.id) } }); }} />
+        : <PrimaryButton icon="send" label="Kirim via WA" onPress={() => send(g)} />
       }
     >
       <View style={{ alignItems: 'center', gap: space.sm }}>
