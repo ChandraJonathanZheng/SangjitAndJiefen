@@ -1,0 +1,6 @@
+bin/
+obj/
+keys/
+*.http
+Properties/launchSettings.json
+appsettings.Development.json
