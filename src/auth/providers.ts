@@ -1,6 +1,6 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
-import { Platform } from 'react-native';
+import { Platform, TurboModuleRegistry } from 'react-native';
 
 // Google and Apple sign-in return an ID token (a signed JWT). The app sends it to our API,
 // which checks the signature and audience before creating a session. The app never trusts it itself.
@@ -10,7 +10,11 @@ import { Platform } from 'react-native';
 const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '415991226561-dkjki60lup6c164qnillck832pnhop32.apps.googleusercontent.com';
 const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || '415991226561-d739bl43iejb06b3v73nvkatc082f7mc.apps.googleusercontent.com';
 
-export const googleConfigured = !!GOOGLE_WEB_CLIENT_ID;
+// Expo Go has no Google Sign-In native module (only development/production builds do), so the
+// button is hidden there; email and Apple still work. Checked without importing the library,
+// which throws on import when its native module is missing.
+const hasGoogleNative = TurboModuleRegistry.get('RNGoogleSignin') != null;
+export const googleConfigured = !!GOOGLE_WEB_CLIENT_ID && hasGoogleNative;
 
 export class SignInCancelled extends Error {}
 

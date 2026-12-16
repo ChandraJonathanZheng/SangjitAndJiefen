@@ -30,6 +30,25 @@ Backend auth ada di [`backend/`](backend/README.md) (ASP.NET Core Identity + Pos
 
 Google Sign-In dan Apple Sign-In memakai modul native, jadi **tidak jalan di Expo Go**. Pakai development build: `npx expo run:ios` atau `npx eas-cli@latest build --profile development`.
 
+## Tes lokal (tanpa Apple Developer Program)
+
+Butuh: laptop dengan Node 22, .NET 10 SDK, Docker Desktop; iPhone dengan app **Expo Go**; keduanya di Wi-Fi yang sama.
+
+```bash
+# 1. Database + API
+cd backend && docker compose up -d
+cd Sangjit.Api && dotnet run                 # http://0.0.0.0:5080 — izinkan di firewall kalau ditanya
+
+# 2. App (terminal lain, di root repo)
+npm install
+echo "EXPO_PUBLIC_API_URL=http://<IP-laptop>:5080" > .env
+npx expo start --go                          # scan QR pakai kamera iPhone → buka di Expo Go
+```
+
+IP laptop: macOS `ipconfig getifaddr en0`, Windows `ipconfig` (IPv4 Address Wi-Fi). Cek dari Safari di iPhone: `http://<IP-laptop>:5080/health` harus menampilkan `{"status":"ok"}`.
+
+Yang bisa dites di Expo Go: daftar, masuk, keluar dengan email, dan **Sign in with Apple** (API Development menerima token dari Expo Go, `host.exp.Exponent`). Tombol Google tidak muncul di Expo Go karena butuh modul native; tes Google nanti di development build.
+
 ## Fitur
 
 | Tab | Isi | Gratis / Premium |
