@@ -1,0 +1,45 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { Field, PrimaryButton, Screen, SelectField, TextButton, Warn } from '@/components/ui';
+import { phoneChars } from '@/lib/format';
+import type { Guest, GuestSide } from '@/store/types';
+import { space } from '@/theme';
+
+export type GuestDraft = Pick<Guest, 'name' | 'wa' | 'side' | 'pax'>;
+const PAX = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+
+// Shared by "Tambah tamu" and "Ubah tamu". seatsLeft = free seats; counted = seats this guest already holds (0 when new).
+export function GuestForm({ initial, seatsLeft, counted, submitLabel, onSubmit, onDelete }: {
+  initial: GuestDraft; seatsLeft: number; counted: number; submitLabel: string; onSubmit: (g: GuestDraft) => void; onDelete?: () => void;
+}) {
+  const [g, setG] = useState<GuestDraft>(initial);
+  const [confirm, setConfirm] = useState(false);
+  const over = g.pax - counted > seatsLeft;
+  const ok = g.name.trim().length > 0 && !over;
+
+  return (
+    <Screen footer={<PrimaryButton label={submitLabel} disabled={!ok} onPress={() => onSubmit({ ...g, name: g.name.trim(), wa: g.wa.trim() })} />}>
+      <Field label="Nama" value={g.name} onChangeText={(v) => setG({ ...g, name: v })} autoCapitalize="words" autoFocus={!initial.name} />
+      <Field label="Nomor WhatsApp" value={g.wa} onChangeText={(v) => setG({ ...g, wa: phoneChars(v) })} keyboardType="phone-pad" placeholder="08xx xxxx xxxx" hint="Untuk tombol Kirim via WA. Boleh diisi nanti." />
+      <View style={{ flexDirection: 'row', gap: space.md }}>
+        <SelectField<GuestSide> label="Pihak" value={g.side} options={['pria', 'wanita']} onChange={(v) => setG({ ...g, side: v })} format={(v) => (v === 'pria' ? 'Pihak pria' : 'Pihak wanita')} />
+        <SelectField<number> label="Jumlah orang" value={g.pax} options={PAX} onChange={(v) => setG({ ...g, pax: v })} />
+      </View>
+      {over ? <Warn>{`Sisa ${seatsLeft + counted} kursi. Kurangi jumlah orang.`}</Warn> : null}
+      {onDelete ? (
+        confirm ? (
+          <View style={{ gap: space.sm }}>
+            <Warn>{`Hapus ${initial.name} dari daftar? Kode tamunya tidak bisa dipakai lagi.`}</Warn>
+            <View style={{ flexDirection: 'row', gap: space.xl }}>
+              <TextButton label="Batal" tone="ink" onPress={() => setConfirm(false)} />
+              <TextButton label="Hapus" tone="danger" onPress={onDelete} />
+            </View>
+          </View>
+        ) : (
+          <TextButton label="Hapus tamu" tone="danger" onPress={() => setConfirm(true)} />
+        )
+      ) : null}
+    </Screen>
+  );
+}
