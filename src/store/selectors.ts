@@ -61,3 +61,10 @@ export function seats(s: AppState) {
   const arrivedPax = s.guests.reduce((a, g) => a + (g.arrivedAt ? g.pax : 0), 0);
   return { pax, cap, arrivedPax, left: cap > 0 ? left : null, canAdd: cap === 0 || left > 0, sent: s.guests.filter((g) => g.sent).length };
 }
+
+// Check-in time as shown on the guestbook: "19.05", in the phone's time zone.
+export const arrivedHHMM = (iso: string | null) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
+};

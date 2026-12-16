@@ -11,7 +11,7 @@ export default function InvitationPreview() {
   const { guest, draft } = useLocalSearchParams<{ guest?: string; draft?: string }>();
   const { state } = useStore();
   const inv = draft && state.invitationDraft ? state.invitationDraft : state.invitation;
-  const g = state.guests.find((x) => String(x.id) === guest) ?? state.guests[0];
+  const g = state.guests.find((x) => x.id === guest) ?? state.guests[0];
   const names = inv.names || `${state.nameA} & ${state.nameB}`;
   const modules = inv.order.filter((k) => k !== 'qr' || inv.showQr);
 

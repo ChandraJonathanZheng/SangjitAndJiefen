@@ -67,7 +67,7 @@ src/
     _layout.tsx           # font, auth guard, store per akun, root stack
     (auth)/               # masuk & daftar
     account.tsx           # akun & keluar
-    onboarding/           # pilih pihak & nama, shio, tanggal sangjit
+    onboarding/           # pilih pihak & nama (buat rumah pernikahan), gabung pakai kode, shio, tanggal
     (tabs)/               # 5 tab
       nikah/[stage].tsx   # detail tiap tahap adat
       resepsi/            # daftar tamu, venue, editor, pratinjau
@@ -77,26 +77,29 @@ src/
   components/             # UI dasar (List, Row, TextButton, SelectField, ...)
   data/                   # konten adat: seserahan, tahapan, shio & ciong
   lib/                    # QR encoder, WhatsApp link, format tanggal/rupiah
-  store/                  # state app (Context + AsyncStorage) dan selector
+  store/                  # state app: sinkron ke server (spaceApi, sync), cache AsyncStorage, selector
   theme.ts                # token warna, font, jarak
 ```
 
-State pernikahan disimpan di perangkat lewat AsyncStorage, terpisah per akun.
+Data pernikahan disimpan di server dalam satu **Rumah Pernikahan** yang dipakai berdua. Pasangan pertama membuatnya saat onboarding; pasangan kedua masuk, pilih "Gabung", lalu isi kode 6 huruf dari halaman Akun. Edit langsung tampil di HP sendiri, dikirim ke server setiap ±0,6 detik, dan HP pasangan menarik perubahan tiap 15 detik atau saat app dibuka lagi. Salinan disimpan di HP (AsyncStorage) supaya app tetap bisa dibuka tanpa sinyal; edit yang belum terkirim dicoba lagi otomatis.
 
 ```
-backend/                  # ASP.NET Core Identity API (auth)
+backend/                  # ASP.NET Core API: auth (Identity) + rumah pernikahan + tamu + undangan publik
+.railway/                 # Railway IaC: API + Postgres di Singapura
+web/                      # Next.js: halaman undangan per tamu + RSVP (deploy ke Vercel/Netlify)
 ```
 
 ## Prinsip desain
 
-Mengikuti Design Principle JieFen: kertas ivory hangat, teks tinta, aksen merah cinnabar seperlunya, heading serif (Young Serif), aksara Tradisional untuk nama tahap. Daftar bersambung dengan garis tipis, bukan kartu per item. Aksi sekunder berupa teks, satu tombol solid per layar. Aksi per tamu baru muncul saat barisnya diketuk.
+Mengikuti Design Principle JieFen dan prototipe terbaru: latar putih dengan isian sand, teks tinta, aksen merah cinnabar seperlunya, heading serif (Young Serif), aksara Tradisional untuk nama tahap. Daftar bersambung dengan garis tipis, bukan kartu per item. Aksi sekunder berupa teks, satu tombol solid per layar. Aksi per tamu baru muncul saat barisnya diketuk.
 
 ## Yang masih contoh / belum dibuat
 
 - **Pembayaran Premium** masih simulasi (tombol langsung membuka Premium). Versi rilis perlu In-App Purchase, misalnya lewat RevenueCat atau StoreKit.
 - **Rekomendasi tanggal** memakai 3 tanggal contoh. Data Tong Shu asli perlu sumber/almanak di backend.
-- **Link undangan** di pesan WhatsApp masih placeholder `[LINK UNDANGAN AM-xxx]`. Perlu halaman web undangan per tamu.
+- **Foto undangan** (cover & foto bagian) masih file lokal di HP, belum di-upload ke server. Website undangan baru menampilkan foto yang berupa URL `https://`; sampai ada upload, halaman tamu tampil tanpa foto (preview WhatsApp pakai gambar amplop bawaan).
 - **Check-in** memakai input kode. Scan QR dengan kamera bisa ditambah memakai `expo-camera`.
-- **Sinkron antar pasangan / keluarga** belum ada; data pernikahan masih di HP (per akun), belum di server.
+- **Sinkron realtime**: perubahan pasangan muncul lewat polling 15 detik, belum push/WebSocket. Edit di field yang sama oleh dua orang pada detik yang sama: yang terakhir menang (kecuali centang checklist, yang digabung).
+- **Keluar dari rumah pernikahan / ganti pasangan** belum ada di app.
 - **Lupa password** belum ada di app; endpoint-nya sudah ada di API tapi butuh pengirim email.
 - QR encoder di `src/lib/qr.ts` cukup untuk ±53 byte (kode + nama tamu). Ganti dengan library penuh kalau isinya jadi URL panjang.

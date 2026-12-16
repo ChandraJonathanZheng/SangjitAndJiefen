@@ -1,6 +1,10 @@
 import type { Guest, Role } from '@/store/types';
 
-export const guestCode = (g: Pick<Guest, 'id'>) => 'AM-' + String(g.id).padStart(3, '0');
+export const guestCode = (g: Pick<Guest, 'code'>) => g.code;
+
+// The invitation website (web/ folder, deployed to Vercel or Netlify).
+export const INVITE_URL = (process.env.EXPO_PUBLIC_INVITE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+export const inviteLink = (g: Pick<Guest, 'token'>) => `${INVITE_URL}/u/${g.token}`;
 
 // Indonesian numbers: 08xx, 8xx and +62 08xx → 628xx. Returns '' when the length cannot be a phone number.
 export const waNumber = (v?: string) => {
@@ -22,7 +26,7 @@ export const greeting = (now = new Date()) => {
 export const waMessage = (g: Guest, role: Role, nameA: string, nameB: string) =>
   `Selamat ${greeting()}\n` +
   (role === 'wanita' ? `Saya dan calon suami ${nameA}` : `Saya dan calon istri ${nameB}`) +
-  `, mau mengundang ${g.name} ke resepsi pernikahan kami.\nBerikut undangan digital yang sudah kami siapkan ya\n[LINK UNDANGAN ${guestCode(g)}]\n\nTerima kasih`;
+  `, mau mengundang ${g.name} ke resepsi pernikahan kami.\nBerikut undangan digital yang sudah kami siapkan ya. Mohon konfirmasi kehadiran lewat link ini:\n${inviteLink(g)}\n\nTerima kasih`;
 
 export const waUrl = (g: Guest, role: Role, nameA: string, nameB: string) =>
   `https://wa.me/${waNumber(g.wa)}?text=${encodeURIComponent(waMessage(g, role, nameA, nameB))}`;

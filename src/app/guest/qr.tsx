@@ -10,16 +10,20 @@ import { color, font, space } from '@/theme';
 
 export default function GuestQr() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { state } = useStore();
-  const { send } = useGuestActions();
-  const g = state.guests.find((x) => String(x.id) === id);
+  const { state, guests } = useStore();
+  const g = state.guests.find((x) => x.id === id);
   if (!g) return <Screen><Body>Tamu tidak ditemukan.</Body></Screen>;
 
   return (
     <Screen
       footer={
         g.sent ? <Text style={{ textAlign: 'center', fontFamily: font.medium, color: color.jade }}>Undangan terkirim</Text>
-        : <PrimaryButton icon="send" label="Kirim via WA" onPress={() => send(g)} />
+        : canWa ? (
+          <PrimaryButton label="Kirim via WA" onPress={async () => {
+            await Linking.openURL(waUrl(g, state.role, state.nameA, state.nameB));
+            await guests.markSent(g.id).catch(() => {});
+          }} />
+        ) : <TextButton align="center" label="Isi nomor WA dulu" onPress={() => { router.back(); router.push({ pathname: '/guest/[id]', params: { id: g.id } }); }} />
       }
     >
       <View style={{ alignItems: 'center', gap: space.sm }}>

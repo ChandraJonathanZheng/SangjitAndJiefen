@@ -33,6 +33,7 @@ function AppStack() {
       <Stack.Protected guard={signedIn} redirectTo="(auth)/login">
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding/index" options={{ headerShown: false }} />
+        <Stack.Screen name="onboarding/join" options={{ title: '' }} />
         <Stack.Screen name="onboarding/shio" options={{ title: '' }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="account" options={{ title: 'Akun' }} />
@@ -53,10 +54,10 @@ function AppStack() {
 
 function Root() {
   const { status } = useAuth();
-  const { ready } = useStore();
+  const { ready, loadError } = useStore();
   const [fontsLoaded] = useFonts({ YoungSerif_400Regular, PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold });
   // Keep the splash until we know who is signed in and their data is loaded.
-  const showApp = fontsLoaded && status !== 'loading' && (status === 'signedOut' || ready);
+  const showApp = fontsLoaded && status !== 'loading' && (status === 'signedOut' || ready || !!loadError);
 
   useEffect(() => {
     if (showApp) SplashScreen.hideAsync().catch(() => {});
@@ -72,9 +73,9 @@ function Root() {
 }
 
 function WithStore() {
-  const { status, user } = useAuth();
+  const { status, user, authFetch } = useAuth();
   return (
-    <AppStoreProvider userId={status === 'signedIn' ? user?.id ?? null : null}>
+    <AppStoreProvider userId={status === 'signedIn' ? user?.id ?? null : null} authFetch={authFetch}>
       <Root />
     </AppStoreProvider>
   );
