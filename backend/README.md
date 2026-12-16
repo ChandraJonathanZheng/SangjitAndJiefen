@@ -78,29 +78,34 @@ API memverifikasi tanda tangan ID token ke kunci publik Google/Apple (OpenID Con
 
 **Penautan akun:** login Google/Apple dengan email yang sudah terdaftar akan menautkan ke akun itu. Karena daftar email belum memverifikasi kepemilikan email, akun email yang belum terverifikasi akan dihapus password-nya dan semua sesinya diakhiri saat pemilik asli masuk lewat Google/Apple. Ini mencegah orang lain "mengambil duluan" alamat email seseorang.
 
-## Production: Fly.io + Neon
+## Production: Railway (API + Postgres di Singapura)
 
 Yang sudah disiapkan di repo:
 
-- `Sangjit.Api/Dockerfile` dan `Sangjit.Api/fly.toml` (region `sin`, 512 MB, 1 mesin selalu nyala, health check `/health`).
-- Migrasi jalan otomatis tiap deploy lewat `release_command` (`dotnet Sangjit.Api.dll --migrate`), sebelum mesin baru menyala.
+- `.railway/railway.ts`: definisi project Railway (Infrastructure as Code). Isinya dua service di region Singapura (`asia-southeast1-eqsg3a`):
+  - **postgres**: database Railway dengan volume, backup harian.
+  - **api**: dibuild dari `backend/Sangjit.Api/Dockerfile`, health check `/health`, migrasi lewat pre-deploy command (`dotnet Sangjit.Api.dll --migrate`) sebelum versi baru menerima traffic.
+- `ConnectionStrings__Default` diisi otomatis dari `DATABASE_URL` service postgres (jaringan privat `postgres.railway.internal`, tidak lewat internet). Format URL otomatis diubah ke format Npgsql.
+- App mendengarkan port dari env `PORT` yang diberikan Railway.
+- `ClientIpHeader=X-Real-IP`: rate limit `/auth` membaca IP asli dari header yang ditimpa edge Railway di setiap request.
 - Kunci Data Protection (yang mengenkripsi token login) disimpan di Postgres, jadi deploy ulang tidak membuat semua user ter-logout.
-- Di Fly, rate limit `/auth` membaca IP asli dari header `Fly-Client-IP`, bukan IP proxy.
-- Connection string boleh berupa URL dari Neon (`postgresql://…?sslmode=require`), otomatis diubah ke format Npgsql. Timeout koneksi 30 detik supaya sempat menunggu database yang sedang "tidur".
 - `/openapi` dan `/space/premium/dev-unlock` tidak ada di Production.
 
-Langkah pertama kali:
+Langkah pertama kali (butuh Railway CLI versi terbaru dan akun Railway yang terhubung ke GitHub):
 
-1. **Neon**: buat project di region AWS Singapore (dekat region Fly `sin`). Salin connection string (yang *pooled* tidak perlu; EF Core sudah punya connection pool sendiri).
-2. **Fly**: install `flyctl`, login, lalu dari folder `backend/Sangjit.Api`:
+```bash
+railway login
+cd .railway && npm install && cd ..
+railway init                 # buat project kosong, atau `railway link` ke project yang sudah ada
+railway config plan          # lihat dulu apa yang akan dibuat
+railway config apply         # buat service postgres + api
+```
 
-   ```bash
-   fly launch --no-deploy --copy-config   # pakai fly.toml yang ada; ganti nama app kalau "sangjit-api" sudah dipakai orang
-   fly secrets set ConnectionStrings__Default='postgresql://USER:PASSWORD@HOST/neondb?sslmode=require'
-   fly deploy
-   ```
+Lalu di dashboard Railway, service **api** → Settings → Networking → **Generate Domain**. Cek `https://<domain>/health` → `{"status":"ok"}`.
 
-3. Cek `https://<nama-app>.fly.dev/health` → `{"status":"ok"}`.
-4. App: set `EXPO_PUBLIC_API_URL=https://<nama-app>.fly.dev`. Web undangan (Netlify): set `SANGJIT_API_URL` ke URL yang sama.
+Setelah itu:
 
-Deploy berikutnya cukup `fly deploy`. Jangan simpan connection string di `appsettings.json` atau di git; selalu lewat `fly secrets`.
+- App: `EXPO_PUBLIC_API_URL=https://<domain>`
+- Web undangan (Netlify): `SANGJIT_API_URL=https://<domain>`
+
+Deploy berikutnya otomatis setiap push ke `main`. Secret (password database) tidak pernah ditulis di repo; Railway yang membuat dan menyambungkannya.

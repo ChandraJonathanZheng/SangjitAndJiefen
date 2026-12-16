@@ -85,6 +85,7 @@ Data pernikahan disimpan di server dalam satu **Rumah Pernikahan** yang dipakai 
 
 ```
 backend/                  # ASP.NET Core API: auth (Identity) + rumah pernikahan + tamu + undangan publik
+.railway/                 # Railway IaC: API + Postgres di Singapura
 web/                      # Next.js: halaman undangan per tamu + RSVP (deploy ke Vercel/Netlify)
 ```
 

@@ -6,11 +6,14 @@ using Sangjit.Api.Spaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Railway tells the app which port to listen on through PORT.
+if (Environment.GetEnvironmentVariable("PORT") is { Length: > 0 } port) builder.WebHost.UseUrls($"http://+:{port}");
+
 builder.Services.AddOpenApi();
-// From appsettings locally; on Fly from the secret ConnectionStrings__Default (a Neon URL works too).
+// From appsettings locally; on Railway from ConnectionStrings__Default, set to the Postgres service's DATABASE_URL.
 var connectionString = ConnectionString.Normalize(builder.Configuration.GetConnectionString("Default"));
 // No EnableRetryOnFailure: it can't be combined with the explicit transactions (row locks) in
-// SpaceEndpoints. A sleeping Neon/Fly database is covered by the longer connect timeout instead.
+// SpaceEndpoints. A database that is still waking up is covered by the longer connect timeout.
 builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(connectionString));
 builder.Services.AddSangjitIdentity().AddEntityFrameworkStores<AppDbContext>();
 
@@ -18,15 +21,16 @@ builder.Services.Configure<ExternalAuthOptions>(builder.Configuration.GetSection
 builder.Services.AddSingleton<IExternalTokenValidator, OidcTokenValidator>();
 
 // Bearer and refresh tokens are encrypted with Data Protection keys. They live in Postgres:
-// a Fly machine's disk is wiped on every deploy, which would sign every user out.
+// a container's disk is wiped on every deploy, which would sign every user out.
 builder.Services.AddDataProtection()
     .SetApplicationName("Sangjit.Api")
     .PersistKeysToDbContext<AppDbContext>();
 
 var app = builder.Build();
 
-// `dotnet Sangjit.Api.dll --migrate` applies migrations and exits. Fly runs it once per deploy
-// (release_command in fly.toml), before new machines start, so two instances never migrate at once.
+// `dotnet Sangjit.Api.dll --migrate` applies migrations and exits. Railway runs it once per deploy
+// (pre-deploy command in .railway/railway.ts) before the new version takes traffic, so two
+// instances never migrate at once.
 if (args.Contains("--migrate"))
 {
     using var scope = app.Services.CreateScope();
@@ -35,25 +39,18 @@ if (args.Contains("--migrate"))
     return;
 }
 
-// Behind Fly's proxy every request comes from the proxy's address. Fly puts the real client
-// address in Fly-Client-IP (and overwrites any value a client sends), so the per-IP rate
-// limit on /auth sees users, not the proxy. Only trusted when running on Fly.
-if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FLY_APP_NAME")))
+// Behind the host's proxy every request comes from the proxy's address. Hosts put the real
+// client address in a header they overwrite on every request (Railway: X-Real-IP, Fly:
+// Fly-Client-IP). Name it in ClientIpHeader so the per-IP limit on /auth sees users, not the
+// proxy. Unset locally, where requests arrive directly.
+var clientIpHeader = app.Configuration["ClientIpHeader"];
+if (!string.IsNullOrEmpty(clientIpHeader))
 {
     app.Use((ctx, next) =>
     {
-        if (System.Net.IPAddress.TryParse(ctx.Request.Headers["Fly-Client-IP"], out var ip)) ctx.Connection.RemoteIpAddress = ip;
+        if (System.Net.IPAddress.TryParse(ctx.Request.Headers[clientIpHeader], out var ip)) ctx.Connection.RemoteIpAddress = ip;
         return next();
     });
-}
-
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-    using var scope = app.Services.CreateScope();
-    // Dev convenience: apply pending migrations on start. In production run `dotnet ef database update`
-    // (or a migration bundle) as a deploy step instead, so several instances never migrate at once.
-    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 }
 
 app.UseRateLimiter();
