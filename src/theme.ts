@@ -4,16 +4,16 @@ import { Platform } from 'react-native';
 
 export const color = {
   paper: '#ffffff', // page background
-  sand: '#f8f3ea', // quiet fills: search field, notes, role seals
+  sand: '#ece4d7', // quiet fills: search field, notes, role seals
   rice: '#fffdf8', // inputs, sheets
   ink: '#231b17', // body text
   inkMuted: '#6e5e52', // secondary text
   hairline: '#e2d5c0', // dividers
   border: '#cdbfa8', // inputs, chips, secondary buttons
+  lineStrong: '#cdbfa8', // stronger border for form controls
   zhu: '#b8231b', // cinnabar accent
   zhuDeep: '#7e1712', // destructive / pressed
   zhuTint: '#f6e1da',
-  sand: '#ece4d7', // search field
   onZhu: '#fff8ee',
   jade: '#2f6b4f', // done / success
   amber: '#9a5b00', // warnings

@@ -46,7 +46,6 @@ function GuestRow({ g, open, onToggle }: { g: Guest; open: boolean; onToggle: ()
     );
   }
 
-function GuestName({ g, sub }: { g: Guest; sub: string }) {
   return (
     <View style={{ borderBottomWidth: 1, borderBottomColor: color.hairline, paddingVertical: space.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>

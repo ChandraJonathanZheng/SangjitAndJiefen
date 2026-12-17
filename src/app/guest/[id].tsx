@@ -16,7 +16,7 @@ export default function EditGuest() {
   return (
     <GuestForm
       initial={{ name: g.name, wa: g.wa, side: g.side, pax: g.pax }}
-      seatsLeft={seats(state).left}
+      seatsLeft={seats(state).left ?? 0}
       counted={g.pax}
       submitLabel="Simpan"
       onSubmit={async (d) => {

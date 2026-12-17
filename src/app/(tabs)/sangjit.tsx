@@ -127,18 +127,10 @@ export default function SangjitTab() {
   return (
     <View style={{ flex: 1 }}>
       <TabHeader />
-      <Screen
-        footer={
-          <PrimaryButton
-            label={state.sangjitDone ? 'Sangjit sudah ditandai selesai' : p.complete ? 'Tandai sangjit selesai' : `Tandai selesai (${p.total - p.done} item belum)`}
-            disabled={state.sangjitDone}
-            onPress={finish}
-          />
-        }
-      >
+      <Screen>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text accessibilityRole="header" style={{ fontFamily: font.display, fontSize: 36, lineHeight: 42, color: color.ink }}>Seserahan</Text>
-          <Text style={{ fontFamily: font.hanzi, fontSize: 36, color: color.zhu }} accessibilityElementsHidden importantForAccessibility="no">囍</Text>
+          <Text accessibilityRole="header" style={{ fontFamily: font.display, fontSize: 40, lineHeight: 46, color: color.ink }}>Seserahan</Text>
+          <Text style={{ fontFamily: font.hanzi, fontSize: 40, color: color.zhu }} accessibilityElementsHidden importantForAccessibility="no">囍</Text>
         </View>
 
         <View style={{ flexDirection: 'row', borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.hairline }} accessibilityRole="tablist">
@@ -156,8 +148,9 @@ export default function SangjitTab() {
 
         <View style={{ gap: space.md }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ fontFamily: font.semibold, fontSize: 20, color: color.ink }}>{`${p.done} dari ${p.total} siap`}</Text>
-            <Pressable onPress={() => setOnlyOpen(!onlyOpen)} accessibilityRole="button" accessibilityState={{ selected: onlyOpen }} style={{ minHeight: 40, paddingHorizontal: space.sm, borderRadius: 8, justifyContent: 'center', backgroundColor: onlyOpen ? color.zhuTint : 'transparent' }}>
+            <Text style={{ fontFamily: font.semibold, fontSize: 22, color: color.ink }}>{`${p.done} dari ${p.total} siap`}</Text>
+            <Pressable onPress={() => setOnlyOpen(!onlyOpen)} accessibilityRole="button" accessibilityState={{ selected: onlyOpen }} style={{ minHeight: 40, paddingHorizontal: space.sm, borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'center', backgroundColor: onlyOpen ? color.zhuTint : 'transparent' }}>
+              <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={onlyOpen ? color.zhu : color.ink} strokeWidth={1.7} strokeLinecap="round"><Path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><Circle cx={15} cy={7} r={2} /><Circle cx={9} cy={17} r={2} /></Svg>
               <Text style={{ fontFamily: onlyOpen ? font.semibold : font.medium, fontSize: 16, color: onlyOpen ? color.zhu : color.ink }}>{onlyOpen ? 'Belum siap' : 'Filter'}</Text>
             </Pressable>
           </View>
@@ -171,7 +164,8 @@ export default function SangjitTab() {
           {shown.length === 0 ? <Text style={[type.body, { color: color.inkMuted, paddingVertical: space.lg }]}>Semua sudah siap di bagian ini.</Text> : null}
         </View>
 
-        <Pressable onPress={() => setGuide(!guide)} accessibilityRole="button" accessibilityState={{ expanded: guide }} style={{ alignSelf: 'center', minHeight: 48, justifyContent: 'center' }}>
+        <Pressable onPress={() => setGuide(!guide)} accessibilityRole="button" accessibilityState={{ expanded: guide }} style={{ alignSelf: 'center', minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, justifyContent: 'center' }}>
+          <Svg width={30} height={26} viewBox="0 0 30 26" fill="none" stroke={color.zhu} strokeWidth={1.8} strokeLinejoin="round"><Path d="M15 6C12 3.5 7 3 2 4v17c5-1 10-.5 13 2 3-2.5 8-3 13-2V4c-5-1-10-.5-13 2zM15 6v17" /></Svg>
           <Text style={{ fontFamily: font.medium, fontSize: 17, color: color.zhu }}>Panduan tradisi</Text>
         </Pressable>
         {guide ? (
@@ -179,6 +173,11 @@ export default function SangjitTab() {
             Jumlah barang dan nominal dibuat genap, hindari angka 4. Separuh buah dan kue dikembalikan ke pihak pria sebagai tanda diterima. Ketuk ikon (i) di tiap item untuk alasan lengkapnya.
           </Text>
         ) : null}
+        <PrimaryButton
+          label={state.sangjitDone ? 'Sangjit sudah ditandai selesai' : p.complete ? 'Tandai sangjit selesai' : `Tandai selesai (${p.total - p.done} item belum)`}
+          disabled={state.sangjitDone}
+          onPress={finish}
+        />
       </Screen>
     </View>
   );

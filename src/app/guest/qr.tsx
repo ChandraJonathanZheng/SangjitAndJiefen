@@ -1,16 +1,17 @@
-import { useLocalSearchParams } from 'expo-router';
-import { Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Linking, Text, View } from 'react-native';
 
 import { QrCode } from '@/components/QrCode';
-import { Body, PrimaryButton, Screen, Small } from '@/components/ui';
-import { useGuestActions } from '@/lib/useGuestActions';
+import { Body, PrimaryButton, Screen, Small, TextButton } from '@/components/ui';
 import { guestCode, qrPayload } from '@/lib/whatsapp';
 import { useStore } from '@/store/AppStore';
 import { color, font, space } from '@/theme';
 
 export default function GuestQr() {
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state, guests } = useStore();
+  const { canWa, waUrl } = useGuestActions();
   const g = state.guests.find((x) => x.id === id);
   if (!g) return <Screen><Body>Tamu tidak ditemukan.</Body></Screen>;
 
@@ -36,3 +37,7 @@ export default function GuestQr() {
     </Screen>
   );
 }
+function useGuestActions(): { canWa: any; waUrl: any; } {
+  throw new Error('Function not implemented.');
+}
+

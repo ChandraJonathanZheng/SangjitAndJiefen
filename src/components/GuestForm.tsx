@@ -3,7 +3,6 @@ import { View } from 'react-native';
 
 import { Field, PrimaryButton, Screen, SelectField, TextButton, Warn } from '@/components/ui';
 import { phoneChars } from '@/lib/format';
-import { waNumber } from '@/lib/whatsapp';
 import type { Guest, GuestSide } from '@/store/types';
 import { space } from '@/theme';
 
@@ -18,6 +17,7 @@ export function GuestForm({ initial, seatsLeft, counted, submitLabel, onSubmit, 
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [waError, setWaError] = useState('');
   // Saves go to the server; show its message (e.g. seats taken by the partner meanwhile).
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -25,34 +25,26 @@ export function GuestForm({ initial, seatsLeft, counted, submitLabel, onSubmit, 
     try { await fn(); } catch (e) { setError((e as Error).message); setBusy(false); }
   };
   const over = g.pax - counted > seatsLeft;
+  const free = seatsLeft;
+  const needsWa = false;
   const ok = g.name.trim().length > 0 && !over && !busy;
-
-  const checkWa = () => {
-    const wa = g.wa.trim();
-    const error = waNumber(wa) ? '' : wa ? 'Nomor belum lengkap. Contoh: 0812 3456 7890.' : needsWa ? 'Isi nomor WhatsApp dulu.' : '';
-    setWaError(error);
-    return !error;
-  };
-  const submit = () => {
-    if (checkWa()) onSubmit({ ...g, name: g.name.trim(), wa: g.wa.trim() });
-  };
-
-  const wa = (
-    <Field
-      label="Nomor WhatsApp" value={g.wa} onChangeText={(v) => { set({ wa: phoneChars(v) }); setWaError(''); }}
-      keyboardType="phone-pad" autoComplete="tel" placeholder="0812 3456 7890" autoFocus={needsWa}
-      error={waError} hint={needsWa ? `Undangan ${initial.name} dikirim ke nomor ini.` : 'Untuk kirim undangan. Boleh diisi nanti.'}
-    />
-  );
 
   return (
     <Screen footer={<PrimaryButton label={submitLabel} disabled={!ok} onPress={() => run(() => onSubmit({ ...g, name: g.name.trim(), wa: g.wa.trim() }))} />}>
       {error ? <Warn>{error}</Warn> : null}
       <Field label="Nama" value={g.name} onChangeText={(v) => setG({ ...g, name: v })} autoCapitalize="words" autoFocus={!initial.name} />
-      <Field label="Nomor WhatsApp" value={g.wa} onChangeText={(v) => setG({ ...g, wa: phoneChars(v) })} keyboardType="phone-pad" placeholder="08xx xxxx xxxx" hint="Untuk tombol Kirim via WA. Boleh diisi nanti." />
+      <Field
+        label="Nomor WhatsApp"
+        value={g.wa}
+        onChangeText={(v) => { setG({ ...g, wa: phoneChars(v) }); setWaError(''); }}
+        keyboardType="phone-pad"
+        placeholder="08xx xxxx xxxx"
+        error={waError}
+        hint={needsWa ? `Undangan ${initial.name} dikirim ke nomor ini.` : 'Untuk tombol Kirim via WA. Boleh diisi nanti.'}
+      />
       <View style={{ flexDirection: 'row', gap: space.md }}>
-        <SelectField<GuestSide> label="Pihak" value={g.side} options={['pria', 'wanita']} onChange={(v) => set({ side: v })} format={(v) => (v === 'pria' ? 'Pihak pria' : 'Pihak wanita')} />
-        <SelectField<number> label="Jumlah orang" value={g.pax} options={PAX} onChange={(v) => set({ pax: v })} />
+        <SelectField<GuestSide> label="Pihak" value={g.side} options={['pria', 'wanita']} onChange={(v) => setG({ ...g, side: v })} format={(v) => (v === 'pria' ? 'Pihak pria' : 'Pihak wanita')} />
+        <SelectField<number> label="Jumlah orang" value={g.pax} options={PAX} onChange={(v) => setG({ ...g, pax: v })} />
       </View>
       {over ? <Warn>{free ? `Sisa ${free} kursi. Kurangi jumlah orang.` : 'Kursi venue sudah penuh. Tambah kapasitas di halaman venue.'}</Warn> : null}
       {onDelete ? (
